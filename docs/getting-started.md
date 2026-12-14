@@ -10,12 +10,12 @@ has_children: true
 
 | Requirement | Version |
 |-------------|---------|
-| Paper | 26.4+ |
-| Java | 25+ |
+| Paper | 1.21+ |
+| Java | 21+ |
 
 ## First-run checklist
 
-1. Confirm Java 25+ and Paper 26.4+ are installed.
+1. Confirm Java 21+ and Paper 1.21+ are installed.
 2. Drop the EzAuction jar into `plugins/`.
 3. Start the server once - default configuration files are generated.
 4. Configure `auction.yml`, `auction-storage.yml`, and `auction-values.yml`.

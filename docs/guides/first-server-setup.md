@@ -12,8 +12,8 @@ Follow these steps to install EzAuction on a fresh Paper server.
 
 | Requirement | Version |
 |-------------|---------|
-| Paper | 26.4+ |
-| Java | 25+ |
+| Paper | 1.21+ |
+| Java | 21+ |
 | Economy plugin | Vault + compatible economy (e.g. EssentialsX) |
 
 Optional:

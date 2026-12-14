@@ -54,7 +54,7 @@ Rules:
 
 ## Code Conventions
 
-- Java 25; target Paper 26.4+ - use Paper/Adventure APIs, not Bukkit-legacy equivalents.
+- Java 21 bytecode (built with JDK 25 against the Paper 26.4 API); supports Paper 1.21+ - use Paper/Adventure APIs, not Bukkit-legacy equivalents.
 - One responsibility per class. Split large classes; do not exceed ~300 lines without good reason.
 - Config objects are **immutable records or final-field POJOs** populated at load time by `AuctionConfigurationLoader`.
 - Feature entry points belong in dedicated packages (`live/`, `history/`, `integration/`, …). Do not add new feature logic to `EzAuctionPlugin` or `AuctionManager` directly.
