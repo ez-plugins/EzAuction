@@ -12,8 +12,8 @@ parent: Operations
 
 | Cause | Fix |
 |-------|-----|
-| Wrong server software | EzAuction requires Paper 1.21+. Spigot is not supported. |
-| Wrong Java version | Requires Java 21. Run `java -version` to check. |
+| Wrong server software | EzAuction requires Paper 26.4+. Spigot is not supported. |
+| Wrong Java version | Requires Java 25. Run `java -version` to check. |
 | Missing Vault | Install Vault and a compatible economy plugin (e.g. EssentialsX). |
 | JAR conflict | Check `logs/latest.log` for the exact error. |
 

@@ -1,0 +1,19 @@
+name: Install MockBukkit 26.4
+description: >-
+  Builds MockBukkit from the upgrade/v26.4 branch (pinned commit) and installs it
+  to the local Maven repository. No v26.4 release is published yet; remove this
+  action and bump mockbukkit.version in pom.xml once one is.
+runs:
+  using: composite
+  steps:
+    - name: Check out MockBukkit
+      uses: actions/checkout@v4
+      with:
+        repository: MockBukkit/MockBukkit
+        ref: 0be79e60abe7aff020ddda097034a3119e835ad2
+        path: .mockbukkit-src
+
+    - name: Publish MockBukkit to Maven local
+      shell: bash
+      working-directory: .mockbukkit-src
+      run: ./gradlew publishToMavenLocal -x test -x javadoc --no-daemon -q

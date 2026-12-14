@@ -6,7 +6,7 @@ description: High-level introduction for server owners
 
 # EzAuction Documentation
 
-A feature-rich, modern auction house plugin for **Paper 1.21+** servers. EzAuction provides a polished GUI, buy orders, live auctions, team-scoped listings, Discord webhooks, hologram displays, and both YAML and MySQL storage backends.
+A feature-rich, modern auction house plugin for **Paper 26.4+** servers. EzAuction provides a polished GUI, buy orders, live auctions, team-scoped listings, Discord webhooks, hologram displays, and both YAML and MySQL storage backends.
 
 Current release: **2.3.1** (live auction escrow safety fix and regression coverage).
 
