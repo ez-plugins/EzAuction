@@ -40,6 +40,7 @@ class HologramRemovalHandlerTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.getOrCreateMock();
+        clearLeakedEntities();
         JavaPlugin plugin = MockBukkit.createMockPlugin("EzAuctionTest");
         platform = new TextDisplayHologramPlatform(plugin);
         AuctionManager auctionManager = mock(AuctionManager.class);
@@ -49,6 +50,13 @@ class HologramRemovalHandlerTest {
         manager.enable();
         messages = HologramMessages.defaults();
         handler = new HologramRemovalHandler(plugin, manager, messages);
+    }
+
+    /** The shared mock server keeps entities across tests; remove non-player leftovers. */
+    private void clearLeakedEntities() {
+        server.getWorlds().forEach(world -> world.getEntities().stream()
+                .filter(e -> !(e instanceof org.bukkit.entity.Player))
+                .forEach(org.bukkit.entity.Entity::remove));
     }
 
     @Test
@@ -326,7 +334,9 @@ class HologramRemovalHandlerTest {
         createdAt.setAccessible(true);
         createdAt.set(pending, 0L);
         map.put(player.getUniqueId(), pending);
-        assertFalse(((boolean) pendingClass.getDeclaredMethod("isExpired").invoke(pending)));
+        java.lang.reflect.Method isExpired = pendingClass.getDeclaredMethod("isExpired");
+        isExpired.setAccessible(true);
+        assertTrue(((boolean) isExpired.invoke(pending)));
     }
 
     private void injectNonExpiredPending(PlayerMock player, List<AuctionHologramManager.HologramMatch> matches) throws Exception {
@@ -343,6 +353,8 @@ class HologramRemovalHandlerTest {
         createdAt.setAccessible(true);
         createdAt.set(pending, System.currentTimeMillis());
         map.put(player.getUniqueId(), pending);
-        assertFalse(((boolean) pendingClass.getDeclaredMethod("isExpired").invoke(pending)));
+        java.lang.reflect.Method isExpired = pendingClass.getDeclaredMethod("isExpired");
+        isExpired.setAccessible(true);
+        assertFalse(((boolean) isExpired.invoke(pending)));
     }
 }

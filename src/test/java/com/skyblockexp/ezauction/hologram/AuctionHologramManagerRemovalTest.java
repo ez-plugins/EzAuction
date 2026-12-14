@@ -38,6 +38,7 @@ class AuctionHologramManagerRemovalTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.getOrCreateMock();
+        clearLeakedEntities();
         AuctionManager auctionManager = mock(AuctionManager.class);
         AuctionTransactionService transactionService = mock(AuctionTransactionService.class);
         JavaPlugin plugin = MockBukkit.createMockPlugin("EzAuctionTest");
@@ -45,6 +46,13 @@ class AuctionHologramManagerRemovalTest {
         AuctionHologramConfiguration configuration = AuctionHologramConfiguration.defaults();
         manager = new AuctionHologramManager(plugin, auctionManager, transactionService, configuration, platform);
         manager.enable();
+    }
+
+    /** The shared mock server keeps entities across tests; remove non-player leftovers. */
+    private void clearLeakedEntities() {
+        server.getWorlds().forEach(world -> world.getEntities().stream()
+                .filter(e -> !(e instanceof org.bukkit.entity.Player))
+                .forEach(org.bukkit.entity.Entity::remove));
     }
 
     @Test
@@ -169,7 +177,8 @@ class AuctionHologramManagerRemovalTest {
         platform.setMarker(listings, MARKER_KEY, AuctionHologramType.ACTIVE_LISTINGS.name());
         HologramDisplay orders = platform.spawn(origin.clone().add(2.0D, 0.0D, 0.0D));
         platform.setMarker(orders, MARKER_KEY, AuctionHologramType.ACTIVE_ORDERS.name());
-        manager.findNearby(origin, 10.0D, false);
+        // trackedCounts() reflects displays attached on enable(); re-enable to pick up the spawned ones.
+        manager.enable();
 
         Map<AuctionHologramType, Integer> counts = manager.trackedCounts();
         assertEquals(1, counts.get(AuctionHologramType.ACTIVE_LISTINGS));

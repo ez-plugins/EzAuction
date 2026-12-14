@@ -19,28 +19,28 @@
         <!-- Target Java 21 to match Paper API (class file version 65) -->
         <!-- Allow CI to override the Paper API version with -Dpaper.version -->
         <!-- Pinned to the exact timestamped snapshot MockBukkit was built against -->
-        <paper.version>1.21.11-R0.1-20260310.030221-86</paper.version>
+        <paper.version>26.4.build.67-alpha</paper.version>
         <!-- MockBukkit coordinates are configurable so CI can select the right artifact per Paper matrix entry -->
         <mockbukkit.groupId>org.mockbukkit.mockbukkit</mockbukkit.groupId>
-        <mockbukkit.artifactId>mockbukkit-v1.21</mockbukkit.artifactId>
-        <mockbukkit.version>4.108.0</mockbukkit.version>
+        <mockbukkit.artifactId>mockbukkit-v26.4</mockbukkit.artifactId>
+        <mockbukkit.version>dev-0be79e6</mockbukkit.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>net.kyori</groupId>
             <artifactId>adventure-api</artifactId>
-            <version>4.26.1</version>
+            <version>5.2.0</version>
         </dependency>
         <dependency>
             <groupId>net.kyori</groupId>
             <artifactId>adventure-text-serializer-plain</artifactId>
-            <version>4.26.1</version>
+            <version>5.2.0</version>
         </dependency>
         <dependency>
             <groupId>net.kyori</groupId>
             <artifactId>adventure-text-serializer-legacy</artifactId>
-            <version>4.26.1</version>
+            <version>5.2.0</version>
         </dependency>
         <dependency>
             <groupId>com.mysql</groupId>
@@ -254,7 +254,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.3</version>
+                <version>3.6.2</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -288,8 +288,8 @@
             <dependencies>
                 <dependency>
                     <groupId>org.mockbukkit.mockbukkit</groupId>
-                    <artifactId>mockbukkit-v1.21</artifactId>
-                    <version>4.108.0</version>
+                    <artifactId>mockbukkit-v26.4</artifactId>
+                    <version>dev-0be79e6</version>
                     <scope>test</scope>
                 </dependency>
             </dependencies>

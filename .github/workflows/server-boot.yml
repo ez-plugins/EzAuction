@@ -20,23 +20,35 @@ jobs:
       fail-fast: false
       matrix:
         server:
-          - { name: paper, kind: paper, version: "1.21.1" }
-          - { name: folia, kind: folia, version: "1.21.11" }
-          - { name: spigot, kind: spigot, version: "1.21.1" }
+          # `java` is the JDK the server runs on; the plugin is built once with JDK 25 but
+          # targets Java 21 bytecode, so it loads on both.
+          - { name: paper, kind: paper, version: "1.21.1", java: "21" }
+          - { name: paper-26, kind: paper, version: "26.4", java: "25" }
+          - { name: folia, kind: folia, version: "1.21.11", java: "21" }
+          - { name: spigot, kind: spigot, version: "1.21.1", java: "21" }
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
+
+      - name: Install MockBukkit 26.4
+        uses: ./.github/actions/mockbukkit
 
       - name: Build EzAuction
         run: mvn -B -q package -DskipTests
+
+      - name: Set up server JDK ${{ matrix.server.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.server.java }}
 
       - name: Download Paper server jar
         if: matrix.server.kind == 'paper'
@@ -119,8 +131,8 @@ jobs:
                   if item.filename == "plugin.yml":
                       text = data.decode("utf-8")
                       if "folia-supported:" not in text:
-                          text = text.replace("api-version: 1.13\n",
-                                              "api-version: 1.13\nfolia-supported: true\n")
+                          text = text.replace("api-version: '1.21'\n",
+                                              "api-version: '1.21'\nfolia-supported: true\n")
                       data = text.encode("utf-8")
                   zout.writestr(item, data)
           PY

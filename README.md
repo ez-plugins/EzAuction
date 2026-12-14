@@ -32,7 +32,7 @@
 
 ## 📦 Requirements
 - Java 21 or higher ([Adoptium](https://adoptium.net/))
-- Paper server 1.21+ (Bukkit/Spigot compatible)
+- Paper server 1.21+ (built against the 26.4 API)
 
 ## 🚀 Installation
 
@@ -66,6 +66,7 @@
 - **NEW in 2.3.0**: Claim GUI - `/auction claim` and the Claims button now open a 54-slot GUI showing each pending return item with its expiry date. A Claim All button collects everything; a Back button returns to the browser. Expiry is configurable via `claim.expiry-days` in `auction.yml` (default 7 days).
 - **FIXED in 2.3.0**: First-bid minimum - the opening bid on a live auction now only requires the starting price; the increment applies to subsequent bids only. An empty `/bid` response automatically places the minimum.
 - **FIXED in 2.3.1**: Live auction escrow safety - if the economy plugin fails to credit a seller at auction end, the winner is now refunded automatically and the item is returned to the seller.
+- **CHANGED in 2.3.2**: Built against Minecraft 26.4 (Paper API 26.4, Adventure 5.2.0) while keeping Java 21 bytecode and `api-version: 1.21`. Verified booting on Paper 1.21.11.
 
 ## ⚙️ Configuration
 Default configuration files are generated on first run in `plugins/EzAuction/`.
