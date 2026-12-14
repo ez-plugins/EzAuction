@@ -4,7 +4,11 @@ All notable changes to EzAuction are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release tags use the `v` prefix (e.g. `v2.2.0`).
 
-## [2.3.2] - 2026-08-13
+## [2.3.2] - 2026-12-14
+
+### Added
+
+- **Minecraft 26.4 support** - the plugin is now built against the Paper 26.4 API (`26.4.build.67-alpha`) with Adventure 5.2.0. It still emits Java 21 bytecode and declares `api-version: 1.21`, so it keeps loading on Paper 1.21+ servers (verified booting on Paper 1.21.11) as well as 26.x servers.
 
 ### Fixed
 
@@ -18,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Version
 
 ### Changed
 
+- **Build and CI for 26.4** - the build compiles with JDK 25 (class files still target Java 21), `maven-shade-plugin` is 3.6.2 so it can read Java 25 class files, and tests run on MockBukkit's `upgrade/v26.4` branch (pinned commit, built by `.github/actions/mockbukkit`) until a v26.4 release is published. The boot workflow now covers Paper 1.21.1, Paper 26.4, Folia 1.21.11 and Spigot 1.21.1.
 - **Folia-safe scheduler shim** — all 23 direct scheduler calls now route through `compat/Scheduler`, which sends sync/delayed/repeating tasks to Folia's global region scheduler (and async tasks to its async scheduler) via reflection, falling back to the regular Bukkit scheduler on Paper/Spigot. This lets the plugin boot on Folia without `IllegalStateException` async-thread-access crashes. FoliaLib was intentionally not added as a dependency.
 - **Server boot smoke workflow** — added `.github/workflows/server-boot.yml` which boots the built plugin on real Paper, Folia, and Spigot servers, failing the job on `SEVERE`/`FATAL`/async-access errors or if the plugin never reaches its enabled state. The real `Vault` and `EzEconomy` jars (committed under `plugins/`) are dropped into each server's `plugins/` folder so the full enable chain is exercised; for Folia the workflow injects `folia-supported: true` into a copy of the plugin jar so Folia actually loads it. Paper and Folia are downloaded from PaperMC's Fill API; Spigot is built from source via BuildTools (no prebuilt jar is published). The old in-process `spigot-smoke.yml` YAML round-trip workflow was removed in favour of this real-server boot.
 
