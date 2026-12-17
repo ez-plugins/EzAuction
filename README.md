@@ -5,9 +5,9 @@
 [![codecov](https://codecov.io/gh/ez-plugins/ezauction/graph/badge.svg)](https://codecov.io/gh/ez-plugins/ezauction)
 [![Java](https://img.shields.io/badge/java-21%2B-blue)](https://adoptium.net/)
 
-**EzAuction** is a modern, extensible Minecraft auction plugin for Bukkit/Spigot servers. It features a user-friendly GUI, robust API, and comprehensive event system for both server owners and plugin developers.
+**EzAuction** is a modern, extensible auction house plugin for Paper, Purpur, Folia and Spigot servers (Minecraft 1.21 – 26.4). It features a user-friendly GUI, robust API, and comprehensive event system for both server owners and plugin developers.
 
-**Version 2.0.0** introduced enhanced GUI navigation, detailed confirmation dialogs, and full compatibility with EzShops 2.0.0+. **Version 2.2.0** adds Team Auctions, team-scoped listings visible and purchasable only by your team, powered by the optional [TeamsAPI](https://modrinth.com/plugin/teams-api) soft-dependency. **Version 2.3.0** overhauls the live auction engine - sellers queue items directly from the browser GUI, players bid via the `/bid` command with clickable chat suggestions, per-player countdown preferences persist across restarts, and a new Claim GUI shows pending return items with configurable expiry dates. **Version 2.3.1** hardens live-auction settlement safety by refunding winner escrow if seller payout fails. **Version 2.3.2** fixes the hologram platform (holograms are now correctly tagged, re-attached after restarts, and removable) and adds a safer `clear --untagged` two-step confirmation plus placement messages that report exact spawn coordinates.
+**Version 2.0.0** introduced enhanced GUI navigation, detailed confirmation dialogs, and full compatibility with EzShops 2.0.0+. **Version 2.2.0** adds Team Auctions, team-scoped listings visible and purchasable only by your team, powered by the optional [TeamsAPI](https://modrinth.com/plugin/teams-api) soft-dependency. **Version 2.3.0** overhauls the live auction engine - sellers queue items directly from the browser GUI, players bid via the `/bid` command with clickable chat suggestions, per-player countdown preferences persist across restarts, and a new Claim GUI shows pending return items with configurable expiry dates. **Version 2.3.1** hardens live-auction settlement safety by refunding winner escrow if seller payout fails. **Version 2.3.2** fixes the hologram platform (holograms are now correctly tagged, re-attached after restarts, and removable) and adds a safer `clear --untagged` two-step confirmation plus placement messages that report exact spawn coordinates. **Version 2.4.0** adds economy controls: an item blacklist, price limits and a configurable sales tax with rank-based discounts.
 
 ---
 
@@ -24,6 +24,7 @@
   - [🛠️ Usage Examples](#️-usage-examples)
     - [Creating a Listing](#creating-a-listing)
     - [Listening for Events](#listening-for-events)
+  - [🧩 More from EzPlugins](#-more-from-ezplugins)
   - [🤝 Contributing](#-contributing)
   - [🛡️ Support \& Community](#️-support--community)
   - [📄 License](#-license)
@@ -32,7 +33,8 @@
 
 ## 📦 Requirements
 - Java 21 or higher ([Adoptium](https://adoptium.net/))
-- Paper server 1.21+ (built against the 26.4 API)
+- Paper, Purpur, Folia or Spigot 1.21+ (built against the Paper 26.4 API)
+- [Vault](https://www.spigotmc.org/resources/vault.34315/) and a Vault-compatible economy plugin, such as [EzEconomy](https://modrinth.com/plugin/ezeconomy) (recommended)
 
 ## 🚀 Installation
 
@@ -57,6 +59,9 @@
 - **NEW in 2.0**: Low-price warnings in confirmation dialogs
 - **NEW in 2.0**: Consolidated "My Activity" menu
 - Actively maintained and open source
+- **NEW in 2.4.0**: Item blacklist - block materials (with `*` wildcards) or custom item names from being listed or requested. Enabled by default with admin-only items; bypass with `ezauction.bypass.blacklist`.
+- **NEW in 2.4.0**: Price limits - cap the total price and set per-item minimum/maximum prices per material. Disabled by default; bypass with `ezauction.bypass.pricelimits`.
+- **NEW in 2.4.0**: Sales tax - withhold a percentage of the seller's payout on listings, buy orders and live auctions, with permission-based rank tiers and `ezauction.tax.exempt`. Disabled by default.
 - **NEW in 2.0.1** Orders-Only Mode
   If you only want the Orders feature (buy orders, no auction house), set `orders-only-mode: true` in `orders-only.yml`. This disables all auction house features and enables the `/orders` and `/order` commands for players to create and manage buy orders.
 - **NEW in 2.2.0**: Team Auctions - team-scoped listings visible and purchasable only by members of the seller's team. Requires the optional [TeamsAPI](https://github.com/ez-plugins/teams-api) soft-dependency. Toggle with `team-auctions.enabled` in `auction.yml`.
@@ -69,19 +74,47 @@
 - **CHANGED in 2.3.2**: Built against Minecraft 26.4 (Paper API 26.4, Adventure 5.2.0) while keeping Java 21 bytecode and `api-version: 1.21`. Verified booting on Paper 1.21.11.
 
 ## ⚙️ Configuration
-Default configuration files are generated on first run in `plugins/EzAuction/`.
+Default configuration files are generated on first run in `plugins/EzAuction/`. See [docs/configuration](docs/configuration/index.md) for every key.
 
-**Key configuration options in `config.yml`:**
+| File | Purpose |
+|------|---------|
+| `auction.yml` | Core settings: language, listing durations, limits, deposits, live auctions, holograms, restrictions and sales tax |
+| `auction-storage.yml` | Storage backend (YAML or MySQL) and connection pool |
+| `auction-values.yml` | Item value display overrides |
+| `discord.yml` | Discord webhook URLs and event toggles |
+| `orders-only.yml` | Restrict the plugin to buy orders only |
 
-- `listing-max-duration`: Maximum time (in hours) a listing can stay active
-- `listing-fee`: Flat or percentage fee for creating a listing
-- `currency-type`: Vault, XP, or custom economy
-- `max-listings-per-player`: Limit the number of active listings per player
-- `allow-bidding`: Enable/disable bidding (if supported)
-- `gui-title`: Customize the auction GUI title
-- `language`: Set the plugin language (see `lang/` folder)
+**Commonly tuned options in `auction.yml`:**
 
-After editing, reload the plugin or restart the server to apply changes.
+- `language`: Message language (`en`, `es`, `nl`, `zh`)
+- `listings.max-duration-hours` / `listings.duration-options`: How long listings may run
+- `listings.minimum-price` / `listings.listing-deposit-percent`: Price floor and refundable deposit
+- `listings.max-listings-per-player`: Active listings per player
+- `restrictions.blacklist`: Items that cannot be listed or requested (new in 2.4.0)
+- `restrictions.price-limits`: Maximum price and per-item min/max prices (new in 2.4.0)
+- `sales-tax`: Percentage withheld from seller payouts, with rank tiers (new in 2.4.0)
+- `live-auctions.enabled`: Toggle live auctions
+- `team-auctions.enabled`: Toggle team auctions (requires TeamsAPI)
+
+After editing, run `/auction reload` to apply changes.
+
+**Example: balance your economy**
+
+```yaml
+restrictions:
+  blacklist:
+    materials: [BEDROCK, BARRIER, "*_SPAWN_EGG"]
+  price-limits:
+    enabled: true
+    maximum-price: 1000000
+    items:
+      DIAMOND: { minimum: 5.0, maximum: 500.0 }
+sales-tax:
+  enabled: true
+  percent: 5.0
+  tiers:
+    - "ezauction.tax.vip: 2.5"
+```
 
 ## 🛡️ Permissions & Commands
 
@@ -124,6 +157,9 @@ When `orders-only-mode` is enabled, all other auction commands are disabled.
 - `ezauction.auction.live.sell`: Queue items for live auction and cancel own entries
 - `ezauction.auction.live.admin`: Force-cancel active live auctions by ID
 - `ezauction.bid`: Place bids and manage notification preferences via `/bid`
+- `ezauction.bypass.blacklist`: List or order blacklisted items (default: op)
+- `ezauction.bypass.pricelimits`: Ignore price limits (default: op)
+- `ezauction.tax.exempt`: Pay no sales tax
 
 See the [docs/permissions.md](docs/permissions.md) for a full list.
 
@@ -160,11 +196,20 @@ public void onAuctionListingCreate(AuctionListingCreateEvent event) {
 
 ---
 
+## 🧩 More from EzPlugins
+EzAuction works with any Vault economy, and is built to shine next to its sibling plugins:
+
+- [EzEconomy](https://modrinth.com/plugin/ezeconomy) - modern Vault economy, recommended for best compatibility.
+- [EzShops](https://modrinth.com/plugin/ezshops) - dynamic shops and price overlays shown in EzAuction listing lore.
+- [TeamsAPI](https://modrinth.com/plugin/teams-api) - team-scoped auctions.
+- [EzCountdown](https://modrinth.com/plugin/ezcountdown) - live auction countdown displays.
+
 ## 🤝 Contributing
 Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, or open an issue/PR.
 
 ## 🛡️ Support & Community
-- For help, open an issue on GitHub or contact the maintainers.
+- Join the [EzPlugins Discord](https://discord.gg/yWP95XfmBS) for help, bug reports and release announcements.
+- Or open an issue on [GitHub](https://github.com/ez-plugins/EzAuction/issues).
 - Feature requests and bug reports are encouraged.
 
 ## 📄 License

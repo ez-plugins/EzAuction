@@ -4,19 +4,61 @@ Whether you run survival, skyblock, SMP, or factions, EzAuction handles your ser
 
 | | |
 |---|---|
-| **Platforms** | Paper, Spigot, Purpur, Bukkit 1.13 – 26.1.* |
+| **Platforms** | Paper, Purpur, Folia, Spigot · Minecraft 1.21 – 26.4 |
 | **Java** | 21+ |
 | **Storage** | YAML (built-in) · MySQL |
 | **Languages** | English · Dutch · Spanish · Chinese |
 | **Dependencies** | Vault + any economy plugin |
 
-> **Requires Vault and a compatible economy plugin such as [EzEconomy](https://modrinth.com/plugin/ezeconomy) to process currency.**
+> **Requires Vault and a compatible economy plugin to process currency.** New to this? Pair EzAuction with **[EzEconomy](https://modrinth.com/plugin/ezeconomy)** (modern Vault economy) and **[EzShops](https://modrinth.com/plugin/ezshops)** (dynamic shops and price overlays) for a complete, matching server economy – see [More from EzPlugins](#more-from-ezplugins).
 
-## What's New – v2.3.1
+## What's New – v2.4.0
 
-### Critical Fix
+### Economy Controls
+Keep your economy healthy with three new tools, all configured in `auction.yml` and ready to use out of the box.
 
-- **Live auction escrow safety** – If the economy plugin fails to credit a seller when a live auction ends, EzAuction now refunds the winner's escrowed bid immediately and safely returns the item to the seller. This prevents silent currency loss during payout-provider failures.
+- **Item blacklist** – Block materials (with `*` wildcards such as `*_SPAWN_EGG`) or custom display names from being listed or requested. Applies to `/auction sell`, the sell menu, buy orders and the live auction queue. Enabled by default with a list of admin-only items (bedrock, barrier, command blocks, structure blocks, spawners, …). Staff can bypass it with `ezauction.bypass.blacklist`.
+- **Price limits** – Cap the maximum price of a listing or order and set a minimum/maximum **per-item** price for individual materials (for example, keep diamonds between 5 and 500 each). Stops price dumping and alt-account money transfers. Off by default; bypass with `ezauction.bypass.pricelimits`.
+- **Sales tax** – Withhold a percentage of the seller's payout on listings, buy orders and live auctions: a built-in money sink for your economy. Buyers always pay the listed price and sellers see exactly how much was deducted. Add rank discounts with permission tiers (for example `ezauction.tax.vip: 2.5`) or exempt players entirely with `ezauction.tax.exempt`. Off by default.
+- All new messages are translated into English, Dutch, Spanish and Chinese.
+
+<details>
+<summary>Economy Controls configuration</summary>
+
+```yml
+# auction.yml
+restrictions:
+  blacklist:
+    enabled: true
+    materials: [BEDROCK, BARRIER, COMMAND_BLOCK, "*_SPAWN_EGG"]
+    display-name-contains: ["[Event]"]
+  price-limits:
+    enabled: true
+    maximum-price: 1000000
+    items:
+      DIAMOND:
+        minimum: 5.0
+        maximum: 500.0
+sales-tax:
+  enabled: true
+  percent: 5.0
+  apply-to:
+    listings: true
+    orders: true
+    live-auctions: true
+  tiers:
+    - "ezauction.tax.vip: 2.5"
+```
+
+**Upgrading:** existing configs keep working. Without the new sections the blacklist is on (admin-only items), while price limits and sales tax stay off. Copy the sections above into your `auction.yml` and run `/auction reload` to customise them.
+</details>
+
+### Also since v2.3.1
+- **Folia support** – EzAuction now boots and runs on Folia as well as Paper, Purpur and Spigot.
+- **Minecraft 26.4 support** – Built against Paper 26.4 while still running on Paper 1.21+.
+- **Security fix** – Players could drag items out of the Buy Orders overview. This is fixed; update if you run 2.3.1 or older.
+- **Hologram fixes** – Holograms are now tagged correctly, re-attach after restarts and can be removed with `/auctionhologram clear`, with a safer two-step `--untagged` confirmation.
+- **Live auction escrow safety** – If the economy plugin fails to credit a seller when a live auction ends, the winner is refunded and the item is returned to the seller.
 
 ### Highlights from v2.3.0
 
@@ -58,7 +100,8 @@ Whether you run survival, skyblock, SMP, or factions, EzAuction handles your ser
 - **Async persistence & fallbacks** – Listings and history write through dedicated executors, automatically falling back to YAML storage if MySQL is unreachable.
 - **Offline-safe returns** – Expired or undeliverable items go to a claimable stash with login reminders and `/auction claim` recovery.
 - **Rank-aware limits** – Plug in a custom `AuctionListingLimitResolver` service to scale slot caps with ranks, islands, or progression data.
-- **Smart value overlays** – Surface configured price hints or pipe in [EzShops](https://www.spigotmc.org/resources/1-21-%E2%9A%A0%EF%B8%8F-ezshops-%E2%9A%A0%EF%B8%8F-dynamic-pricing-gui-player-shops-sell-hand-inv.129780/) buy/sell estimates directly into menu lore.
+- **Smart value overlays** – Surface configured price hints or pipe in [EzShops](https://modrinth.com/plugin/ezshops) buy/sell estimates directly into menu lore.
+- **Economy controls** – Item blacklist, price limits and sales tax keep your server economy balanced (new in 2.4.0).
 
 ![EzShops price overlay in listing lore](https://i.ibb.co/fzcXWVjq/ez-auction-shop-pricing.png)
 
@@ -189,10 +232,10 @@ holograms:
 | Requirement | Notes |
 |-------------|-------|
 | Java 21+ | Matches the Paper 1.21+ API target used by EzAuction. |
-| Paper / Spigot / Purpur 1.21+ | The plugin relies on Paper-compatible server APIs. |
+| Paper / Purpur / Folia / Spigot 1.21+ | Tested on Paper 1.21.1 and 26.4, Folia 1.21.11 and Spigot 1.21.1. |
 | Vault | Provides the economy bridge for deposits, buy orders, and payouts. |
-| Economy plugin (recommended: [EzEconomy](https://www.spigotmc.org/resources/1-21-ezeconomy-modern-vault-economy-plugin-for-minecraft-servers.130975/)) | A Vault-compatible provider is required. EzEconomy is recommended for best compatibility and modern features. |
-| Optional: [EzShops](https://www.spigotmc.org/resources/1-21-%E2%9A%A0%EF%B8%8F-ezshops-%E2%9A%A0%EF%B8%8F-dynamic-shops-gui-player-shops-sell-hand-inv.129780/) | Unlock live value overlays via `values.mode = ezshops-buy` or `ezshops-sell`. |
+| Economy plugin (recommended: [EzEconomy](https://modrinth.com/plugin/ezeconomy)) | A Vault-compatible provider is required. EzEconomy is recommended for best compatibility and modern features. |
+| Optional: [EzShops](https://modrinth.com/plugin/ezshops) | Unlock live value overlays via `values.mode = ezshops-buy` or `ezshops-sell`. |
 | Optional: Custom limit resolver | Expose `AuctionListingLimitResolver` as a Bukkit service to scale listing caps. |
 | Optional: Menu localisation overrides | Duplicate the bundled `_nl`, `_es`, or `_zh` menu files to keep translations in sync with your branding. |
 
@@ -369,14 +412,26 @@ materials:
 ```
 </details>
 
+## More from EzPlugins
+
+EzAuction works with any Vault economy, but it is built to shine next to its sibling plugins:
+
+- **[EzEconomy](https://modrinth.com/plugin/ezeconomy)** – A modern Vault economy provider. Recommended for best compatibility with EzAuction deposits, escrow, buy orders and sales tax.
+- **[EzShops](https://modrinth.com/plugin/ezshops)** – Dynamic shop menus, sign trading and player shops. Install it next to EzAuction to show live shop buy/sell prices in listing lore (`values.mode: ezshops-buy` or `ezshops-sell`) so players price items fairly.
+- **[TeamsAPI](https://modrinth.com/plugin/teams-api)** – Unlocks team-scoped auctions for faction and skyblock servers.
+- **[EzCountdown](https://modrinth.com/plugin/ezcountdown)** – Adds action bar, boss bar and title countdowns to live auctions.
+
+Running one of them already? The others plug in with zero extra configuration.
+
 ## Support & Links
 - **Discord:** [Join the EzPlugins server](https://discord.gg/yWP95XfmBS) for help, bug reports, and release announcements.
 - **Documentation:** [ez-plugins.github.io/ezauction](https://ez-plugins.github.io/ezauction/)
 - **[EzEconomy](https://modrinth.com/plugin/ezeconomy)** - Modern Vault economy plugin, recommended for best compatibility.
-- **[EzShops](https://www.spigotmc.org/resources/1-21-%E2%9A%A0%EF%B8%8F-ezshops-%E2%9A%A0%EF%B8%8F-dynamic-shops-gui-player-shops-sell-hand-inv.129780/)** - Dynamic player shops and GUI, integrates with EzAuction value overlays.
+- **[EzShops](https://modrinth.com/plugin/ezshops)** - Dynamic player shops and GUI, integrates with EzAuction value overlays.
+- **Source & issues:** [github.com/ez-plugins/EzAuction](https://github.com/ez-plugins/EzAuction)
 
 ---
 
 **Ready to add an auction house to your Minecraft server?**
 
-Deploy EzAuction today - a polished, GUI-driven auction house plugin for Paper, Spigot, Purpur, and Bukkit. Download, drop in the jar, configure Vault, and your players are trading in minutes.
+Deploy EzAuction today - a polished, GUI-driven auction house plugin for Paper, Spigot, Purpur, and Bukkit. Download, drop in the jar, configure Vault, and your players are trading in minutes. Pair it with [EzEconomy](https://modrinth.com/plugin/ezeconomy) and [EzShops](https://modrinth.com/plugin/ezshops) for a complete server economy.
