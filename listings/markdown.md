@@ -4,7 +4,7 @@ Whether you run survival, skyblock, SMP, or factions, EzAuction handles your ser
 
 | | |
 |---|---|
-| **Platforms** | Paper, Purpur, Folia, Spigot · Minecraft 1.21 – 26.4 |
+| **Platforms** | Paper, Purpur, Spigot · Minecraft 1.21 – 26.4 |
 | **Java** | 21+ |
 | **Storage** | YAML (built-in) · MySQL |
 | **Languages** | English · Dutch · Spanish · Chinese |
@@ -54,7 +54,7 @@ sales-tax:
 </details>
 
 ### Also since v2.3.1
-- **Folia support** – EzAuction now boots and runs on Folia as well as Paper, Purpur and Spigot.
+- **Folia groundwork** – All scheduler calls now go through a Folia-aware compatibility layer. Official Folia support is not enabled yet.
 - **Minecraft 26.4 support** – Built against Paper 26.4 while still running on Paper 1.21+.
 - **Security fix** – Players could drag items out of the Buy Orders overview. This is fixed; update if you run 2.3.1 or older.
 - **Hologram fixes** – Holograms are now tagged correctly, re-attach after restarts and can be removed with `/auctionhologram clear`, with a safer two-step `--untagged` confirmation.
@@ -232,7 +232,7 @@ holograms:
 | Requirement | Notes |
 |-------------|-------|
 | Java 21+ | Matches the Paper 1.21+ API target used by EzAuction. |
-| Paper / Purpur / Folia / Spigot 1.21+ | Tested on Paper 1.21.1 and 26.4, Folia 1.21.11 and Spigot 1.21.1. |
+| Paper / Purpur / Spigot 1.21+ | Tested on Paper 1.21.1 and 26.4 and Spigot 1.21.1. |
 | Vault | Provides the economy bridge for deposits, buy orders, and payouts. |
 | Economy plugin (recommended: [EzEconomy](https://modrinth.com/plugin/ezeconomy)) | A Vault-compatible provider is required. EzEconomy is recommended for best compatibility and modern features. |
 | Optional: [EzShops](https://modrinth.com/plugin/ezshops) | Unlock live value overlays via `values.mode = ezshops-buy` or `ezshops-sell`. |

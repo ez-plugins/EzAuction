@@ -1,7 +1,7 @@
 [CENTER][SIZE=6][B]EzAuction[/B][/SIZE]
 
 [SIZE=3]Complete GUI-driven auction house for Paper, Spigot & Bukkit: listings, buy orders, live auctions, team markets, and async safety nets[/SIZE]
-[SIZE=2]Paper / Purpur / Folia / Spigot 1.21 – 26.4 • Java 21+ • Vault economy • YAML (built-in) + MySQL • English · Dutch · Spanish · Chinese menus • PlaceholderAPI • Discord webhooks
+[SIZE=2]Paper / Purpur / Spigot 1.21 – 26.4 • Java 21+ • Vault economy • YAML (built-in) + MySQL • English · Dutch · Spanish · Chinese menus • PlaceholderAPI • Discord webhooks
 [COLOR=#ff6600]Requires Vault and a compatible economy plugin such as EzEconomy to process currency.[/COLOR]
 Pair it with [URL='https://www.spigotmc.org/resources/1-21-ezeconomy-modern-vault-economy-plugin-for-minecraft-servers.130975/']EzEconomy[/URL] and [URL='https://www.spigotmc.org/resources/1-21-%E2%9A%A0%EF%B8%8F-ezshops-%E2%9A%A0%EF%B8%8F-dynamic-shops-gui-player-shops-sell-hand-inv.129780/']EzShops[/URL] for a complete server economy.[/SIZE][/CENTER]
 
@@ -10,7 +10,7 @@ Pair it with [URL='https://www.spigotmc.org/resources/1-21-ezeconomy-modern-vaul
 [*][B][COLOR=#55ff55]Added[/COLOR] Item blacklist[/B] – Block materials (wildcards like [icode]*_SPAWN_EGG[/icode] supported) or custom display names from being listed or requested. Applies to [icode]/auction sell[/icode], the sell menu, buy orders and the live queue. On by default with a list of admin-only items. Bypass: [icode]ezauction.bypass.blacklist[/icode].
 [*][B][COLOR=#55ff55]Added[/COLOR] Price limits[/B] – Cap the maximum price of a listing/order and set min/max [I]per-item[/I] prices per material. Stops price dumping and alt-account money transfers. Off by default. Bypass: [icode]ezauction.bypass.pricelimits[/icode].
 [*][B][COLOR=#55ff55]Added[/COLOR] Sales tax[/B] – Withhold a percentage of the seller's payout on listings, buy orders and live auctions: a built-in money sink. Buyers pay the listed price; sellers see the deducted amount. Rank discounts via permission tiers (e.g. [icode]ezauction.tax.vip: 2.5[/icode]) and [icode]ezauction.tax.exempt[/icode]. Off by default.
-[*][B][COLOR=#55ff55]Added[/COLOR] Folia and Minecraft 26.4 support[/B] – Runs on Paper, Purpur, Folia and Spigot, 1.21 through 26.4.
+[*][B][COLOR=#55ff55]Added[/COLOR] Minecraft 26.4 support[/B] – Runs on Paper, Purpur and Spigot, 1.21 through 26.4. Scheduler calls now go through a Folia-aware layer (official Folia support is not enabled yet).
 [*][B][COLOR=#ffff55]Fixed[/COLOR] Buy Orders item theft[/B] – Players could drag items out of the Buy Orders overview. Update if you run 2.3.1 or older.
 [*][B][COLOR=#ffff55]Fixed[/COLOR] Holograms[/B] – Correctly tagged, re-attached after restarts and removable, with a safer two-step [icode]--untagged[/icode] confirmation.
 [/LIST]
