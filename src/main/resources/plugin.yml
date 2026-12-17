@@ -117,3 +117,12 @@ permissions:
   ezauction.auction.live.admin:
     description: Allows force-cancelling active live auctions.
     default: op
+  ezauction.bypass.blacklist:
+    description: Allows listing and ordering items on the auction blacklist.
+    default: op
+  ezauction.bypass.pricelimits:
+    description: Allows ignoring the configured auction price limits.
+    default: op
+  ezauction.tax.exempt:
+    description: Exempts the player from auction sales tax.
+    default: false

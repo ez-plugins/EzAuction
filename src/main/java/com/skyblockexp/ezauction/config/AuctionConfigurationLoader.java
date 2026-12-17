@@ -99,7 +99,9 @@ public final class AuctionConfigurationLoader {
         AuctionConfiguration result = new AuctionConfiguration(baseLimit, storageConfiguration, listingRules,
                 menuConfiguration, menuInteractionConfiguration, valueConfiguration, messageConfiguration,
                 backendMessages, commandMessageConfiguration, hologramConfiguration, liveAuctionConfiguration,
-                durationOptions, debug, teamAuctionsEnabled, displayConfiguration, claimExpiryDays);
+                durationOptions, debug, teamAuctionsEnabled, displayConfiguration, claimExpiryDays,
+                AuctionRestrictions.from(getSection(baseConfiguration, "restrictions")),
+                SalesTaxConfiguration.from(getSection(baseConfiguration, "sales-tax")));
         plugin.getLogger().log(Level.CONFIG, "Loaded auction configuration: {0}", result);
         return result;
     }

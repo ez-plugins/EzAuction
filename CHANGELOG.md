@@ -4,6 +4,15 @@ All notable changes to EzAuction are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release tags use the `v` prefix (e.g. `v2.2.0`).
 
+## [Unreleased]
+
+### Added
+
+- **Item blacklist** - `restrictions.blacklist` in `auction.yml` blocks materials (with `*` wildcards) and custom display names from being listed or requested. Enabled by default with a list of admin-only items. Bypass with `ezauction.bypass.blacklist`.
+- **Price limits** - `restrictions.price-limits` adds a maximum total price and per-material minimum/maximum per-item prices for listings and buy orders. Disabled by default. Bypass with `ezauction.bypass.pricelimits`.
+- **Sales tax** - `sales-tax` withholds a configurable percentage from seller payouts on listings, buy orders and live auctions, with permission-based rank tiers (`"permission: percent"`) and the `ezauction.tax.exempt` exemption. Disabled by default. Sellers receive a message showing the deducted tax.
+- New `backend.restrictions` messages in all four languages (en, es, nl, zh).
+
 ## [2.3.2] - 2026-12-14
 
 ### Added

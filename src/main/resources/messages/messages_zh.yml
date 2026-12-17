@@ -78,6 +78,12 @@ holograms:
   max-holograms-reached: "&c已达到最多 &6{max} &c个拍卖全息影像。放置被拒绝。"
   untagged-clear-confirm: "&e在 &6{radius} &e格内找到 &6{count} &e个无标记显示（可能包含其他插件的全息影像）。请在 15 秒内再次运行 &6/auctionhologram clear --untagged &e以移除最近的显示。"
 backend:
+  restrictions:
+    blacklisted: "&c&b{item}&c 不允许在拍卖行中交易。"
+    price-maximum: "&c价格不能超过 &6{maximum}&c。"
+    item-price-minimum: "&c&b{item}&c 的单价至少为 &6{minimum}&c。你的单价为 &6{price}&c。"
+    item-price-maximum: "&c&b{item}&c 的单价最高为 &6{maximum}&c。你的单价为 &6{price}&c。"
+    tax-deducted: "&e已扣除 &6{tax}&e 的销售税（{percent}%）。你实际收到 &6{net}&e。"
   fallback:
     unknown-item: "未知物品"
     unknown-name: "未知"

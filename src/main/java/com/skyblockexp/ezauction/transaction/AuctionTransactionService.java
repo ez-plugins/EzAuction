@@ -3,6 +3,7 @@ package com.skyblockexp.ezauction.transaction;
 import com.skyblockexp.ezauction.model.AuctionOperationResult;
 
 import com.skyblockexp.ezauction.config.AuctionBackendMessages;
+import com.skyblockexp.ezauction.config.SalesTaxConfiguration;
 import com.skyblockexp.ezauction.util.EconomyUtils;
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -29,6 +30,9 @@ public class AuctionTransactionService {
     private volatile String currencyTemplate = null;
     /** Optional number format for the {@code {amount}} placeholder inside the template. */
     private volatile java.text.DecimalFormat decimalFormat = null;
+    private volatile SalesTaxConfiguration salesTax = SalesTaxConfiguration.disabled();
+    private volatile AuctionBackendMessages.RestrictionMessages restrictionMessages =
+            AuctionBackendMessages.RestrictionMessages.defaults();
 
     public AuctionTransactionService(JavaPlugin plugin, Economy economy,
             AuctionBackendMessages.EconomyMessages messages,
@@ -39,6 +43,56 @@ public class AuctionTransactionService {
         this.fallbackMessages = fallbackMessages != null
                 ? fallbackMessages
                 : AuctionBackendMessages.FallbackMessages.defaults();
+    }
+
+    /** Result of a sales tax calculation: the applied rate (percent) and the amount withheld. */
+    public record TaxQuote(double percent, double tax) {
+        public static final TaxQuote NONE = new TaxQuote(0.0D, 0.0D);
+    }
+
+    /** Configures the sales tax applied to seller payouts. {@code null} disables it. */
+    public void setSalesTax(SalesTaxConfiguration salesTax, AuctionBackendMessages.RestrictionMessages taxMessages) {
+        this.salesTax = salesTax != null ? salesTax : SalesTaxConfiguration.disabled();
+        if (taxMessages != null) {
+            this.restrictionMessages = taxMessages;
+        }
+    }
+
+    /**
+     * Calculates the tax withheld from a seller's gross payout. Tier and exemption permissions
+     * are only evaluated for online sellers; offline sellers pay the base rate.
+     */
+    public TaxQuote quoteSalesTax(UUID sellerId, double grossAmount, SalesTaxConfiguration.Channel channel) {
+        double gross = EconomyUtils.normalizeCurrency(grossAmount);
+        if (gross <= 0 || !salesTax.appliesTo(channel)) {
+            return TaxQuote.NONE;
+        }
+        Player online = sellerId != null ? plugin.getServer().getPlayer(sellerId) : null;
+        double percent = salesTax.rateFor(channel, online != null ? online::hasPermission : null);
+        if (percent <= 0.0D) {
+            return TaxQuote.NONE;
+        }
+        double tax = Math.min(gross, EconomyUtils.normalizeCurrency(gross * percent / 100.0D));
+        return new TaxQuote(percent, tax);
+    }
+
+    /** Tells an online seller how much tax was withheld from a payout. */
+    public void notifyTaxDeducted(UUID sellerId, double grossAmount, TaxQuote quote) {
+        if (quote == null || quote.tax() <= 0.0D || sellerId == null) {
+            return;
+        }
+        Player seller = plugin.getServer().getPlayer(sellerId);
+        if (seller == null) {
+            return;
+        }
+        seller.sendMessage(formatMessage(restrictionMessages.taxDeducted(),
+                "tax", formatCurrency(quote.tax()),
+                "percent", trimPercent(quote.percent()),
+                "net", formatCurrency(Math.max(0.0D, grossAmount - quote.tax()))));
+    }
+
+    private static String trimPercent(double percent) {
+        return percent == Math.rint(percent) ? String.valueOf((long) percent) : String.valueOf(percent);
     }
 
     public AuctionOperationResult chargeListingDeposit(Player seller, double deposit) {

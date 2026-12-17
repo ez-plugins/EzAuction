@@ -27,6 +27,8 @@ public final class AuctionConfiguration {
     private final List<Duration> durationOptions;
     private final AuctionDisplayConfiguration displayConfiguration;
     private final int claimExpiryDays;
+    private final AuctionRestrictions restrictions;
+    private final SalesTaxConfiguration salesTax;
 
         public AuctionConfiguration(int baseListingLimit, AuctionStorageConfiguration storageConfiguration,
             AuctionListingRules listingRules, AuctionMenuConfiguration menuConfiguration,
@@ -83,6 +85,24 @@ public final class AuctionConfiguration {
             LiveAuctionConfiguration liveAuctionConfiguration, List<Duration> durationOptions,
             boolean debug, boolean teamAuctionsEnabled, AuctionDisplayConfiguration displayConfiguration,
             int claimExpiryDays) {
+        this(baseListingLimit, storageConfiguration, listingRules, menuConfiguration, menuInteractionConfiguration,
+                valueConfiguration, messageConfiguration, backendMessages, commandMessageConfiguration,
+                hologramConfiguration, liveAuctionConfiguration, durationOptions, debug, teamAuctionsEnabled,
+                displayConfiguration, claimExpiryDays, null, null);
+    }
+
+        public AuctionConfiguration(int baseListingLimit, AuctionStorageConfiguration storageConfiguration,
+            AuctionListingRules listingRules, AuctionMenuConfiguration menuConfiguration,
+            AuctionMenuInteractionConfiguration menuInteractionConfiguration,
+            AuctionValueConfiguration valueConfiguration, AuctionMessageConfiguration messageConfiguration,
+            AuctionBackendMessages backendMessages,
+            AuctionCommandMessageConfiguration commandMessageConfiguration,
+            AuctionHologramConfiguration hologramConfiguration,
+            LiveAuctionConfiguration liveAuctionConfiguration, List<Duration> durationOptions,
+            boolean debug, boolean teamAuctionsEnabled, AuctionDisplayConfiguration displayConfiguration,
+            int claimExpiryDays, AuctionRestrictions restrictions, SalesTaxConfiguration salesTax) {
+        this.restrictions = restrictions != null ? restrictions : AuctionRestrictions.defaults();
+        this.salesTax = salesTax != null ? salesTax : SalesTaxConfiguration.disabled();
         this.baseListingLimit = Math.max(0, baseListingLimit);
         this.storageConfiguration = storageConfiguration != null
                 ? storageConfiguration
@@ -178,6 +198,14 @@ public final class AuctionConfiguration {
 
     public int claimExpiryDays() {
         return claimExpiryDays;
+    }
+
+    public AuctionRestrictions restrictions() {
+        return restrictions;
+    }
+
+    public SalesTaxConfiguration salesTax() {
+        return salesTax;
     }
 
     public static AuctionConfiguration defaultConfiguration() {

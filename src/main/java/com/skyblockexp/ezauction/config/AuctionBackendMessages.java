@@ -14,10 +14,17 @@ public final class AuctionBackendMessages {
     private final NotificationMessages notifications;
     private final LiveMessages live;
     private final FallbackMessages fallback;
+    private final RestrictionMessages restrictions;
 
     public AuctionBackendMessages(ListingMessages listing, OrderMessages order, ClaimMessages claim,
             EconomyMessages economy, NotificationMessages notifications, LiveMessages live,
             FallbackMessages fallback) {
+        this(listing, order, claim, economy, notifications, live, fallback, null);
+    }
+
+    public AuctionBackendMessages(ListingMessages listing, OrderMessages order, ClaimMessages claim,
+            EconomyMessages economy, NotificationMessages notifications, LiveMessages live,
+            FallbackMessages fallback, RestrictionMessages restrictions) {
         this.listing = listing != null ? listing : ListingMessages.defaults();
         this.order = order != null ? order : OrderMessages.defaults();
         this.claim = claim != null ? claim : ClaimMessages.defaults();
@@ -25,6 +32,11 @@ public final class AuctionBackendMessages {
         this.notifications = notifications != null ? notifications : NotificationMessages.defaults();
         this.live = live != null ? live : LiveMessages.defaults();
         this.fallback = fallback != null ? fallback : FallbackMessages.defaults();
+        this.restrictions = restrictions != null ? restrictions : RestrictionMessages.defaults();
+    }
+
+    public RestrictionMessages restrictions() {
+        return restrictions;
     }
 
     public ListingMessages listing() {
@@ -73,8 +85,10 @@ public final class AuctionBackendMessages {
                 NotificationMessages.from(section.getConfigurationSection("notifications"));
         LiveMessages liveMessages = LiveMessages.from(section.getConfigurationSection("live"));
         FallbackMessages fallbackMessages = FallbackMessages.from(section.getConfigurationSection("fallback"));
+        RestrictionMessages restrictionMessages =
+                RestrictionMessages.from(section.getConfigurationSection("restrictions"));
         return new AuctionBackendMessages(listingMessages, orderMessages, claimMessages, economyMessages,
-                notificationMessages, liveMessages, fallbackMessages);
+                notificationMessages, liveMessages, fallbackMessages, restrictionMessages);
     }
 
     public record ListingMessages(CreationMessages creation, PurchaseMessages purchase, CancelMessages cancel) {
@@ -811,6 +825,51 @@ public final class AuctionBackendMessages {
                     section.getString("unknown-material"),
                     section.getString("unknown-value"),
                     section.getString("unknown-error"));
+        }
+    }
+
+    /** Messages for the item blacklist, price limits and sales tax features. */
+    public record RestrictionMessages(
+            String blacklisted,
+            String priceMaximum,
+            String itemPriceMinimum,
+            String itemPriceMaximum,
+            String taxDeducted) {
+
+        private static final String DEFAULT_BLACKLISTED =
+                "&c{item} is not allowed on the auction house.";
+        private static final String DEFAULT_PRICE_MAXIMUM =
+                "&cThe price may not exceed &6{maximum}&c.";
+        private static final String DEFAULT_ITEM_PRICE_MINIMUM =
+                "&c{item} must be priced at least &6{minimum}&c each. Your price is &6{price}&c each.";
+        private static final String DEFAULT_ITEM_PRICE_MAXIMUM =
+                "&c{item} may be priced at most &6{maximum}&c each. Your price is &6{price}&c each.";
+        private static final String DEFAULT_TAX_DEDUCTED =
+                "&eSales tax of &6{tax}&e ({percent}%) was deducted. You received &6{net}&e.";
+
+        public RestrictionMessages {
+            blacklisted = normalize(blacklisted, DEFAULT_BLACKLISTED);
+            priceMaximum = normalize(priceMaximum, DEFAULT_PRICE_MAXIMUM);
+            itemPriceMinimum = normalize(itemPriceMinimum, DEFAULT_ITEM_PRICE_MINIMUM);
+            itemPriceMaximum = normalize(itemPriceMaximum, DEFAULT_ITEM_PRICE_MAXIMUM);
+            taxDeducted = normalize(taxDeducted, DEFAULT_TAX_DEDUCTED);
+        }
+
+        public static RestrictionMessages defaults() {
+            return new RestrictionMessages(DEFAULT_BLACKLISTED, DEFAULT_PRICE_MAXIMUM,
+                    DEFAULT_ITEM_PRICE_MINIMUM, DEFAULT_ITEM_PRICE_MAXIMUM, DEFAULT_TAX_DEDUCTED);
+        }
+
+        public static RestrictionMessages from(ConfigurationSection section) {
+            if (section == null) {
+                return defaults();
+            }
+            return new RestrictionMessages(
+                    section.getString("blacklisted"),
+                    section.getString("price-maximum"),
+                    section.getString("item-price-minimum"),
+                    section.getString("item-price-maximum"),
+                    section.getString("tax-deducted"));
         }
     }
 

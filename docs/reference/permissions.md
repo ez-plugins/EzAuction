@@ -28,6 +28,9 @@ parent: Reference
 | `ezauction.bypass.limit` | op | Exceed the configured max-listings-per-player cap |
 | `ezauction.bypass.fee` | op | Create listings without paying the listing fee |
 | `ezauction.bypass.duration` | op | Set listing durations beyond the configured maximum |
+| `ezauction.bypass.blacklist` | op | List or order items on the configured blacklist |
+| `ezauction.bypass.pricelimits` | op | Ignore the configured price limits |
+| `ezauction.tax.exempt` | false | Exempt from sales tax |
 | `ezauction.admin.reload` | op | Reload plugin configuration via `/auction reload` |
 | `ezauction.admin.*` | op | Wildcard - all admin permissions |
 
@@ -53,6 +56,9 @@ ezauction.auction.team.sell
 ```
 # Everything above, plus:
 ezauction.bypass.limit
+ezauction.bypass.blacklist
+ezauction.bypass.pricelimits
+ezauction.tax.exempt
 ```
 
 ### Staff / admins

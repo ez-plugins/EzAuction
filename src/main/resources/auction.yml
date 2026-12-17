@@ -102,3 +102,51 @@ team-auctions:
 claim:
   # Number of days before unclaimed return items expire and are removed. Set to 0 to disable expiry.
   expiry-days: 7
+
+# Item blacklist and price limits applied when creating listings and buy orders.
+# Players with ezauction.bypass.blacklist / ezauction.bypass.pricelimits are never restricted.
+restrictions:
+  blacklist:
+    enabled: true
+    # Material names to block. '*' wildcards are supported (e.g. "*_SPAWN_EGG"). Omit this key to use the
+    # built-in list of admin-only items (bedrock, barrier, command blocks, structure blocks, ...).
+    materials:
+      - BEDROCK
+      - BARRIER
+      - LIGHT
+      - COMMAND_BLOCK
+      - CHAIN_COMMAND_BLOCK
+      - REPEATING_COMMAND_BLOCK
+      - COMMAND_BLOCK_MINECART
+      - STRUCTURE_BLOCK
+      - STRUCTURE_VOID
+      - JIGSAW
+      - DEBUG_STICK
+      - KNOWLEDGE_BOOK
+      - SPAWNER
+      - REINFORCED_DEEPSLATE
+    # Block items whose custom display name contains any of these fragments (case-insensitive).
+    display-name-contains: []
+  price-limits:
+    enabled: false
+    # Highest total price allowed for a single listing or order. 0 = no cap.
+    maximum-price: 0.0
+    # Optional per-item price range (price divided by stack size). 0 = unbounded.
+    items:
+      DIAMOND:
+        minimum: 0.0
+        maximum: 0.0
+# Sales tax withheld from the seller's payout (listings, buy orders and live auctions).
+sales-tax:
+  enabled: false
+  # Base tax percentage (0-100).
+  percent: 5.0
+  apply-to:
+    listings: true
+    orders: true
+    live-auctions: true
+  # Optional rank discounts as "permission: percent". The lowest matching rate wins.
+  # Permission ezauction.tax.exempt removes the tax entirely. Offline sellers pay the base rate.
+  tiers: []
+  # tiers:
+  #   - "ezauction.tax.vip: 2.5"

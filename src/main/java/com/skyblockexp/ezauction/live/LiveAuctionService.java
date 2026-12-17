@@ -488,8 +488,17 @@ public final class LiveAuctionService {
 
         if (winner != null) {
             double winAmount = state.getEscrow(winner);
+            com.skyblockexp.ezauction.transaction.AuctionTransactionService.TaxQuote taxQuote =
+                    transactionService.quoteSalesTax(state.entry().sellerId(), winAmount,
+                            com.skyblockexp.ezauction.config.SalesTaxConfiguration.Channel.LIVE);
+            if (taxQuote == null) {
+                taxQuote = com.skyblockexp.ezauction.transaction.AuctionTransactionService.TaxQuote.NONE;
+            }
             AuctionOperationResult creditResult =
-                    transactionService.creditSeller(state.entry().sellerId(), winAmount);
+                    transactionService.creditSeller(state.entry().sellerId(), winAmount - taxQuote.tax());
+            if (creditResult.success()) {
+                transactionService.notifyTaxDeducted(state.entry().sellerId(), winAmount, taxQuote);
+            }
 
             // Always refund losing bidders regardless of credit outcome
             for (Map.Entry<UUID, Double> escrowEntry : state.escrowSnapshot().entrySet()) {

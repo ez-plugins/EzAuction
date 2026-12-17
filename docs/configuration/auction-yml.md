@@ -49,6 +49,44 @@ See [Auction Holograms](../features/auction-holograms.md) for placement, listing
 | `holograms.allow-untagged-removal` | boolean | `true` | Allow the `--untagged` flag, which also matches other plugins' TextDisplays. Use with care. |
 | `holograms.max-holograms` | int | `100` | Maximum number of tracked holograms; placement is denied beyond this. |
 
+## Restrictions - item blacklist
+
+Applied when creating listings and buy orders (including the sell menu and live auction queue). Holders of `ezauction.bypass.blacklist` are exempt.
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `restrictions.blacklist.enabled` | boolean | `true` | Master toggle for the blacklist. |
+| `restrictions.blacklist.materials` | list | admin-only items | Material names to block. `*` wildcards are supported (e.g. `*_SPAWN_EGG`). The default list covers bedrock, barrier, light, command/structure blocks, jigsaw, debug stick, knowledge book, spawner and reinforced deepslate. |
+| `restrictions.blacklist.display-name-contains` | list | `[]` | Block items whose custom display name contains any fragment (case-insensitive). |
+
+## Restrictions - price limits
+
+Holders of `ezauction.bypass.pricelimits` are exempt. The per-item price is the total price divided by the stack size.
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `restrictions.price-limits.enabled` | boolean | `false` | Master toggle for price limits. |
+| `restrictions.price-limits.maximum-price` | double | `0.0` | Highest total price for one listing or order. `0` = no cap. |
+| `restrictions.price-limits.items.<MATERIAL>.minimum` | double | `0.0` | Lowest allowed per-item price for that material. `0` = unbounded. |
+| `restrictions.price-limits.items.<MATERIAL>.maximum` | double | `0.0` | Highest allowed per-item price for that material. `0` = unbounded. |
+
+The existing `listings.minimum-price` still applies on top of these limits.
+
+## Sales tax
+
+A percentage withheld from the seller's payout when a sale completes (the money is removed from the economy). The buyer always pays the listed price. Sellers are told how much was deducted.
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `sales-tax.enabled` | boolean | `false` | Master toggle for sales tax. |
+| `sales-tax.percent` | double | `5.0` | Base tax percentage (0-100). |
+| `sales-tax.apply-to.listings` | boolean | `true` | Tax completed listing purchases. |
+| `sales-tax.apply-to.orders` | boolean | `true` | Tax fulfilled buy orders (paid by the fulfilling seller). |
+| `sales-tax.apply-to.live-auctions` | boolean | `true` | Tax live auction payouts. |
+| `sales-tax.tiers` | list | `[]` | Rank discounts as `"permission: percent"`, e.g. `"ezauction.tax.vip: 2.5"`. The lowest matching rate wins. |
+
+`ezauction.tax.exempt` removes the tax entirely. Permissions are only evaluated for online sellers; offline sellers pay the base rate. Related messages live under `backend.restrictions` in `messages_*.yml`.
+
 ## Currency
 
 | Key | Type | Default | Description |
