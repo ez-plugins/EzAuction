@@ -78,6 +78,12 @@ holograms:
   max-holograms-reached: "&cSe alcanzó el máximo de &6{max} &chologramas de subasta. Colocación denegada."
   untagged-clear-confirm: "&eSe encontraron &6{count} &edisplay(s) sin etiqueta dentro de &6{radius} &ebloques (pueden incluir hologramas de otros plugins). Ejecuta &6/auctionhologram clear --untagged &edenuevo en 15s para eliminar el más cercano."
 backend:
+  restrictions:
+    blacklisted: "&c&b{item}&c no está permitido en la casa de subastas."
+    price-maximum: "&cEl precio no puede superar &6{maximum}&c."
+    item-price-minimum: "&c&b{item}&c debe tener un precio mínimo de &6{minimum}&c cada uno. Tu precio es &6{price}&c cada uno."
+    item-price-maximum: "&c&b{item}&c puede tener un precio máximo de &6{maximum}&c cada uno. Tu precio es &6{price}&c cada uno."
+    tax-deducted: "&eSe descontó un impuesto de ventas de &6{tax}&e ({percent}%). Recibiste &6{net}&e."
   fallback:
     unknown-item: "Artículo desconocido"
     unknown-name: "Desconocido"

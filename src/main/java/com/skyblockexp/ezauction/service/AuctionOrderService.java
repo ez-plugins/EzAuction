@@ -11,6 +11,7 @@ import com.skyblockexp.ezauction.history.AuctionTransactionHistoryService;
 import com.skyblockexp.ezauction.persistence.AuctionPersistenceManager;
 import com.skyblockexp.ezauction.config.AuctionConfiguration;
 import com.skyblockexp.ezauction.config.AuctionListingRules;
+import com.skyblockexp.ezauction.config.SalesTaxConfiguration;
 import com.skyblockexp.ezauction.claim.AuctionClaimService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -95,6 +96,11 @@ public class AuctionOrderService {
             }
             return AuctionOperationResult.failure("Per-item price must be at least " + transactionService.formatCurrency(minimumPrice) + ".");
         }
+        Optional<AuctionOperationResult> restriction =
+                new AuctionRestrictionValidator(configuration, transactionService).validate(buyer, template, normalizedPrice);
+        if (restriction.isPresent()) {
+            return restriction.get();
+        }
         double normalizedReserved = reservedAmount;
         if (normalizedReserved < normalizedPrice) {
             if (configuration != null && configuration.debug()) {
@@ -157,7 +163,10 @@ public class AuctionOrderService {
         if (!removed.isEmpty()) {
             return AuctionOperationResult.failure("Failed to remove item from your inventory.");
         }
-        AuctionOperationResult payoutResult = transactionService.payOrderSeller(seller.getUniqueId(), order.offeredPrice());
+        AuctionTransactionService.TaxQuote taxQuote = transactionService.quoteSalesTax(seller.getUniqueId(),
+                order.offeredPrice(), SalesTaxConfiguration.Channel.ORDER);
+        AuctionOperationResult payoutResult = transactionService.payOrderSeller(seller.getUniqueId(),
+                order.offeredPrice() - taxQuote.tax());
         if (!payoutResult.success()) {
             seller.getInventory().addItem(removalStack);
             return AuctionOperationResult.failure("Failed to pay seller. Transaction cancelled.");
@@ -166,6 +175,7 @@ public class AuctionOrderService {
         if (remainder > 0.0D) {
             transactionService.refundOrderBuyer(order.buyerId(), remainder);
         }
+        transactionService.notifyTaxDeducted(seller.getUniqueId(), order.offeredPrice(), taxQuote);
         claimService.deliverOrderItem(order, removalStack, pendingReturns);
         orders.remove(orderId);
         if (configuration != null && configuration.debug()) {

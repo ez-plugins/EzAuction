@@ -82,6 +82,7 @@ public class ServiceSetupComponent {
         if (displayConfig != null && !displayConfig.currencyTemplate().isEmpty()) {
             transactionService.setCurrencyFormat(displayConfig.currencyTemplate(), displayConfig.currencyNumberFormat());
         }
+        transactionService.setSalesTax(configuration.salesTax(), configuration.backendMessages().restrictions());
         AuctionTransactionHistory transactionHistory = new AuctionTransactionHistory(plugin, historyStorage);
         transactionHistory.enable();
         // --- new live auction infrastructure ---

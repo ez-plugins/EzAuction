@@ -78,6 +78,12 @@ holograms:
   max-holograms-reached: "&cMaximum van &6{max} &cveilinghologrammen bereikt. Plaatsen geweigerd."
   untagged-clear-confirm: "&eGevonden &6{count} &elabelvrije display(s) binnen &6{radius} &eblokken (kunnen hologrammen van andere plugins bevatten). Voer &6/auctionhologram clear --untagged &ebinnen 15s opnieuw uit om de dichtstbijzijnde te verwijderen."
 backend:
+  restrictions:
+    blacklisted: "&c&b{item}&c is niet toegestaan in het veilinghuis."
+    price-maximum: "&cDe prijs mag niet hoger zijn dan &6{maximum}&c."
+    item-price-minimum: "&c&b{item}&c moet minimaal &6{minimum}&c per stuk kosten. Jouw prijs is &6{price}&c per stuk."
+    item-price-maximum: "&c&b{item}&c mag maximaal &6{maximum}&c per stuk kosten. Jouw prijs is &6{price}&c per stuk."
+    tax-deducted: "&eVerkoopbelasting van &6{tax}&e ({percent}%) is ingehouden. Je ontving &6{net}&e."
   fallback:
     unknown-item: "Onbekend item"
     unknown-name: "Onbekend"

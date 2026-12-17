@@ -15,6 +15,7 @@ import com.skyblockexp.ezauction.claim.AuctionClaimService;
 import com.skyblockexp.ezauction.persistence.AuctionPersistenceManager;
 import com.skyblockexp.ezauction.config.AuctionConfiguration;
 import com.skyblockexp.ezauction.config.AuctionListingRules;
+import com.skyblockexp.ezauction.config.SalesTaxConfiguration;
 import com.skyblockexp.ezauction.api.AuctionListingLimitResolver;
 import com.skyblockexp.ezauction.util.AuctionValidationUtils;
 import org.bukkit.Material;
@@ -145,6 +146,11 @@ public class AuctionListingService {
         if (normalizedPrice < minimumPrice) {
             return AuctionOperationResult.failure("Listing price must be at least " + transactionService.formatCurrency(minimumPrice) + ".");
         }
+        Optional<AuctionOperationResult> restriction =
+                new AuctionRestrictionValidator(configuration, transactionService).validate(seller, item, normalizedPrice);
+        if (restriction.isPresent()) {
+            return restriction.get();
+        }
         double normalizedDeposit = listingRules.depositAmount(normalizedPrice);
         if (normalizedDeposit < 0) normalizedDeposit = 0.0D;
 
@@ -259,7 +265,10 @@ public class AuctionListingService {
             transactionService.refundBuyer(buyer, listing.price());
             return AuctionOperationResult.failure("Could not add item to your inventory. You have not been charged.");
         }
-        AuctionOperationResult creditResult = transactionService.creditSeller(listing.sellerId(), listing.price());
+        AuctionTransactionService.TaxQuote taxQuote = transactionService.quoteSalesTax(listing.sellerId(),
+                listing.price(), SalesTaxConfiguration.Channel.LISTING);
+        AuctionOperationResult creditResult = transactionService.creditSeller(listing.sellerId(),
+                listing.price() - taxQuote.tax());
         if (!creditResult.success()) {
             buyer.getInventory().removeItem(itemToGive);
             claimService.storeReturnItem(buyer.getUniqueId(), itemToGive, pendingReturns);
@@ -272,6 +281,7 @@ public class AuctionListingService {
         listings.remove(listingId);
         persistenceManager.saveListings(new ArrayList<>(listings.values()), new ArrayList<>(orders.values()));
         notificationService.notifySellerSale(listing);
+        transactionService.notifyTaxDeducted(listing.sellerId(), listing.price(), taxQuote);
         transactionHistoryService.recordListingTransactionHistory(listing, buyer);
 
         // Fire AuctionListingSoldEvent after sale
