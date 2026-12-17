@@ -4,6 +4,12 @@ All notable changes to EzAuction are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release tags use the `v` prefix (e.g. `v2.2.0`).
 
+## [Unreleased]
+
+### Fixed
+
+- **`/auction reload` now applies the item blacklist, price limits and sales tax** - previously these settings were only read at startup, so changes needed a full server restart. Verified on a live Paper 26.4.1 server.
+
 ## [2.4.0] - 2026-12-17
 
 ### Added
