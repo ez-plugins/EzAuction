@@ -1,5 +1,7 @@
 package com.skyblockexp.ezauction.service;
 
+import com.skyblockexp.ezauction.EzAuctionPlugin;
+import com.skyblockexp.ezauction.bootstrap.PluginRegistry;
 import com.skyblockexp.ezauction.config.AuctionBackendMessages;
 import com.skyblockexp.ezauction.config.AuctionConfiguration;
 import com.skyblockexp.ezauction.config.AuctionRestrictions;
@@ -31,11 +33,12 @@ public final class AuctionRestrictionValidator {
      * @return a failure result when a rule is violated, or empty when the request is allowed
      */
     public Optional<AuctionOperationResult> validate(Player player, ItemStack item, double totalPrice) {
-        if (configuration == null || item == null) {
+        AuctionConfiguration current = current();
+        if (current == null || item == null) {
             return Optional.empty();
         }
-        AuctionRestrictions restrictions = configuration.restrictions();
-        AuctionBackendMessages.RestrictionMessages messages = configuration.backendMessages().restrictions();
+        AuctionRestrictions restrictions = current.restrictions();
+        AuctionBackendMessages.RestrictionMessages messages = current.backendMessages().restrictions();
 
         if (restrictions.isBlacklisted(item)
                 && (player == null || !player.hasPermission(AuctionRestrictions.BYPASS_BLACKLIST_PERMISSION))) {
@@ -55,6 +58,13 @@ public final class AuctionRestrictionValidator {
             return AuctionOperationResult.failure(format(template, "item", describe(item),
                     "minimum", limit, "maximum", limit, "price", money(violation.perItemPrice())));
         });
+    }
+
+    /** Prefers the registry's configuration so {@code /auction reload} takes effect immediately. */
+    private AuctionConfiguration current() {
+        PluginRegistry registry = EzAuctionPlugin.getStaticRegistry();
+        AuctionConfiguration live = registry != null ? registry.getConfiguration() : null;
+        return live != null ? live : configuration;
     }
 
     private String money(double amount) {

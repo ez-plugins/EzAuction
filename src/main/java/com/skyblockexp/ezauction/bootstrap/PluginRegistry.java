@@ -237,6 +237,10 @@ public final class PluginRegistry {
 
     public void reloadConfiguration() {
         this.configuration = AuctionConfigurationLoader.load(plugin);
+        if (serviceResult != null && serviceResult.transactionService != null) {
+            serviceResult.transactionService.setSalesTax(configuration.salesTax(),
+                    configuration.backendMessages().restrictions());
+        }
     }
 
     public void reloadDiscordIntegrations() {
