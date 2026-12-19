@@ -5,6 +5,7 @@ author: Shadow48402
 description: Standalone auction house plugin for EzAuction-powered Minecraft servers (requires Vault + economy provider).
 softdepend: [Vault, EzShops, SkyblockExperienceCommon, EzScoreboard, PlaceholderAPI, DiscordSRV, TeamsAPI, EzCountdown]
 api-version: '1.21'
+folia-supported: true
 commands:
   auction:
     description: Browse and manage EzAuction listings using your Vault-linked economy.
@@ -126,3 +127,33 @@ permissions:
   ezauction.tax.exempt:
     description: Exempts the player from auction sales tax.
     default: false
+  ezauction.auction.watch:
+    description: Allows players to use the auction watchlist.
+    default: true
+  ezauction.auction.timed:
+    description: Allows players to browse and bid on timed auctions.
+    default: true
+  ezauction.auction.timed.sell:
+    description: Allows players to start timed auctions.
+    default: true
+  ezauction.auction.relist:
+    description: Allows relisting expired listings.
+    default: true
+  ezauction.auction.seller:
+    description: Allows viewing the active listings of a seller.
+    default: true
+  ezauction.auction.top:
+    description: Allows viewing the seller leaderboard.
+    default: true
+  ezauction.admin.inspect:
+    description: Allows viewing the auction history of other players.
+    default: op
+  ezauction.auction.gift:
+    description: Allows gifting items to other players.
+    default: true
+  ezauction.auction.feature:
+    description: Allows paying to feature a listing.
+    default: true
+  ezauction.auction.timed.admin:
+    description: Allows cancelling any timed auction (bids are refunded).
+    default: op

@@ -19,6 +19,9 @@ All events are in the `com.skyblockexp.ezauction.event` package.
 | `AuctionListingSoldEvent` | ❌ | A listing has been successfully sold |
 | `AuctionOrderCreateEvent` | ✅ | A buy order is created |
 | `AuctionOrderFulfillEvent` | ❌ | A buy order is fulfilled |
+| `AuctionGiftEvent` | ✅ | A player gifts an item with `/auction gift` |
+| `TimedAuctionBidEvent` | ✅ | A player bids on a timed auction |
+| `TimedAuctionEndEvent` | ❌ | A timed auction ends (sold, unsold or cancelled) |
 | `LiveAuctionStartedEvent` | ✅ | A live auction becomes active |
 | `LiveAuctionBidPlacedEvent` | ✅ | A player places a valid bid in a live auction |
 | `LiveAuctionEndedEvent` | ❌ | A live auction ends (with or without a winner) |

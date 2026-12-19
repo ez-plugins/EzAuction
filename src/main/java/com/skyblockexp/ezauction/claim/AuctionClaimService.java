@@ -27,16 +27,18 @@ public class AuctionClaimService {
             UUID sellerId = listing.sellerId();
             org.bukkit.entity.Player seller = sellerId != null ? org.bukkit.Bukkit.getPlayer(sellerId) : null;
             if (seller != null && seller.isOnline()) {
-                Map<Integer, ItemStack> leftover = seller.getInventory().addItem(itemToReturn);
-                if (leftover.isEmpty()) {
-                    seller.sendMessage("Your auction item has been returned to your inventory.");
-                    return;
-                }
-                for (ItemStack remainder : leftover.values()) {
-                    if (remainder == null || remainder.getType() == org.bukkit.Material.AIR || remainder.getAmount() <= 0) continue;
-                    storeReturnItem(sellerId, remainder, pendingReturns);
-                }
-                seller.sendMessage("Some items could not fit in your inventory and were stored for later claim.");
+                com.skyblockexp.ezauction.compat.Scheduler.runOwned(seller, () -> {
+                    Map<Integer, ItemStack> leftover = seller.getInventory().addItem(itemToReturn.clone());
+                    if (leftover.isEmpty()) {
+                        seller.sendMessage("Your auction item has been returned to your inventory.");
+                        return;
+                    }
+                    for (ItemStack remainder : leftover.values()) {
+                        if (remainder == null || remainder.getType() == org.bukkit.Material.AIR || remainder.getAmount() <= 0) continue;
+                        storeReturnItem(sellerId, remainder, pendingReturns);
+                    }
+                    seller.sendMessage("Some items could not fit in your inventory and were stored for later claim.");
+                }, () -> storeReturnItem(sellerId, itemToReturn.clone(), pendingReturns));
                 return;
             }
             storeReturnItem(sellerId, itemToReturn, pendingReturns);
@@ -96,16 +98,13 @@ public class AuctionClaimService {
             UUID buyerId = order.buyerId();
             org.bukkit.entity.Player buyer = buyerId != null ? org.bukkit.Bukkit.getPlayer(buyerId) : null;
             if (buyer != null && buyer.isOnline()) {
-                Map<Integer, ItemStack> leftover = buyer.getInventory().addItem(toDeliver);
-                int storedAmount = 0;
-                if (!leftover.isEmpty()) {
+                com.skyblockexp.ezauction.compat.Scheduler.runOwned(buyer, () -> {
+                    Map<Integer, ItemStack> leftover = buyer.getInventory().addItem(toDeliver.clone());
                     for (ItemStack remainder : leftover.values()) {
                         if (remainder == null || remainder.getType() == org.bukkit.Material.AIR || remainder.getAmount() <= 0) continue;
-                        storedAmount += remainder.getAmount();
                         storeReturnItem(buyerId, remainder.clone(), pendingReturns);
                     }
-                }
-                // Optionally notify buyer here
+                }, () -> storeReturnItem(buyerId, toDeliver.clone(), pendingReturns));
                 return;
             }
             storeReturnItem(buyerId, toDeliver, pendingReturns);

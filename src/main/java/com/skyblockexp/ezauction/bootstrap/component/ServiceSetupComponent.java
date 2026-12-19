@@ -41,6 +41,8 @@ public class ServiceSetupComponent {
         public final EzCountdownIntegration ezCountdownIntegration;
         public final LiveBidSessionRegistry liveBidSessionRegistry;
         public final PlayerLivePreferencesManager playerLivePreferencesManager;
+        /** Persists the pending item returns; used by features that hand items to offline players. */
+        public Runnable persistReturns = () -> { };
         public ServiceSetupResult(
             AuctionTransactionService transactionService,
             AuctionTransactionHistory transactionHistory,
@@ -167,8 +169,10 @@ public class ServiceSetupComponent {
         // free up listing slots and are cleaned from persistent storage.
         liveAuctionService.setListingResolutionCallback(listingService::resolveLiveListing);
         liveAuctionService.enable();
-        return new ServiceSetupResult(transactionService, transactionHistory, liveAuctionService, auctionManager,
+        ServiceSetupResult result = new ServiceSetupResult(transactionService, transactionHistory, liveAuctionService, auctionManager,
                 pendingReturns, discordIntegration, claimService, teamsIntegration,
                 ezCountdownIntegration, liveBidSessionRegistry, preferencesManager);
+        result.persistReturns = () -> persistenceManager.saveReturns(pendingReturns);
+        return result;
     }
 }

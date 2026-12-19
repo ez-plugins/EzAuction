@@ -71,3 +71,7 @@ The following soft-dependencies are loaded automatically when present - no extra
 | EzShops | Shop-price recommendations in sell GUI |
 
 See [Integrations](../integrations/) for setup details.
+
+## Folia
+
+EzAuction declares `folia-supported: true`. On Folia you need a Folia-compatible Vault (for example VaultUnlocked) and economy plugin; the classic Vault 1.7.3 does not load there. Auction holograms are disabled on Folia. Verified on Folia 26.3 (startup, expiry, timed-auction settlement, audit log); menu flows have not been exercised on a live Folia server yet.

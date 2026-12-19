@@ -705,7 +705,7 @@ public class AuctionOrderMenu implements Listener {
         pendingQuantityInputs.remove(playerId);
         OrderMenuState targetState = priceState != null ? priceState : quantityState;
         boolean updatingPrice = priceState != null;
-        Scheduler.run(plugin,
+        Scheduler.runFor(plugin, event.getPlayer(),
                 () -> handleChatInput(event.getPlayer(), targetState, event.getMessage(), updatingPrice));
     }
 

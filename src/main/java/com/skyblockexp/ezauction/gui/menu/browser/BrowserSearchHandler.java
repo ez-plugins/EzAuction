@@ -38,6 +38,8 @@ public final class BrowserSearchHandler {
     private final ConcurrentMap<UUID, SearchPrompt> pendingSearchInputs = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, ListingSort> activeListingSorts = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, OrderSort> activeOrderSorts = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, com.skyblockexp.ezauction.gui.view.ListingCategory> activeCategories =
+            new ConcurrentHashMap<>();
 
     public BrowserSearchHandler(BrowserMenuContext ctx, OpenBrowserCallback openBrowserCallback) {
         this.ctx = ctx;
@@ -61,6 +63,19 @@ public final class BrowserSearchHandler {
         activeSearchQueries.remove(playerId);
         activeListingSorts.remove(playerId);
         activeOrderSorts.remove(playerId);
+        activeCategories.remove(playerId);
+    }
+
+    public com.skyblockexp.ezauction.gui.view.ListingCategory getCategory(UUID playerId) {
+        return activeCategories.getOrDefault(playerId, com.skyblockexp.ezauction.gui.view.ListingCategory.ALL);
+    }
+
+    public void setCategory(UUID playerId, com.skyblockexp.ezauction.gui.view.ListingCategory category) {
+        if (category == null || category == com.skyblockexp.ezauction.gui.view.ListingCategory.ALL) {
+            activeCategories.remove(playerId);
+        } else {
+            activeCategories.put(playerId, category);
+        }
     }
 
     public String getSearchQuery(UUID playerId) {

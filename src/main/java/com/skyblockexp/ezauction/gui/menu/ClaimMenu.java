@@ -188,7 +188,7 @@ public final class ClaimMenu implements Listener {
         switch (slot) {
             case SLOT_BACK -> {
                 player.closeInventory();
-                Scheduler.run(plugin, () -> auctionMenu.openBrowser(player));
+                Scheduler.runFor(plugin, player, () -> auctionMenu.openBrowser(player));
             }
             case SLOT_CLAIM_ALL -> {
                 AuctionOperationResult result = auctionManager.claimReturnItems(player);
@@ -196,7 +196,7 @@ public final class ClaimMenu implements Listener {
                     player.sendMessage(result.message());
                 }
                 // Refresh or close if all claimed
-                Scheduler.run(plugin, () -> {
+                Scheduler.runFor(plugin, player, () -> {
                     if (auctionManager.countPendingReturnItems(player.getUniqueId()) > 0) {
                         player.closeInventory();
                         open(player);

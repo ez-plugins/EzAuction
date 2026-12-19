@@ -1,25 +1,43 @@
-**EzAuction** is a complete, GUI-driven auction house plugin for Paper, Spigot, Purpur, and Bukkit Minecraft servers. Players list items for timed sale, create reserve-balance buy orders, and compete in real-time live broadcast auctions – all through smooth, paginated menus backed by Vault economy, MySQL or YAML persistence, PlaceholderAPI support, and optional Discord webhook notifications.
+**EzAuction** is a complete, GUI-driven auction house plugin for Paper, Spigot, Purpur, and Bukkit Minecraft servers. Players list items for timed sale, create reserve-balance buy orders, and compete in real-time live broadcast auctions - all through smooth, paginated menus backed by Vault economy, MySQL or YAML persistence, PlaceholderAPI support, and optional Discord webhook notifications.
 
 Whether you run survival, skyblock, SMP, or factions, EzAuction handles your server economy: timed listings, offline-safe item returns, enchantment-aware search, live auction sessions with one-click bidding, and team-scoped auctions via [TeamsAPI](https://modrinth.com/plugin/teams-api).
 
 | | |
 |---|---|
-| **Platforms** | Paper, Purpur, Spigot · Minecraft 1.21 – 26.4 |
+| **Platforms** | Paper, Purpur, Spigot · Minecraft 1.21 to 26.4 |
 | **Java** | 21+ |
 | **Storage** | YAML (built-in) · MySQL |
 | **Languages** | English · Dutch · Spanish · Chinese |
 | **Dependencies** | Vault + any economy plugin |
 
-> **Requires Vault and a compatible economy plugin to process currency.** New to this? Pair EzAuction with **[EzEconomy](https://modrinth.com/plugin/ezeconomy)** (modern Vault economy) and **[EzShops](https://modrinth.com/plugin/ezshops)** (dynamic shops and price overlays) for a complete, matching server economy – see [More from EzPlugins](#more-from-ezplugins).
+> **Requires Vault and a compatible economy plugin to process currency.** New to this? Pair EzAuction with **[EzEconomy](https://modrinth.com/plugin/ezeconomy)** (modern Vault economy) and **[EzShops](https://modrinth.com/plugin/ezshops)** (dynamic shops and price overlays) for a complete, matching server economy - see [More from EzPlugins](#more-from-ezplugins).
 
-## What's New – v2.4.0
+## What's New - v2.5.0
+
+![EzAuction: price history, categories, timed bidding and more](https://i.ibb.co/4ww7g2xW/banner.png)
+
+- **Price history** - Listings show the per-item price, the recent average and how far a price is from it. `/auction price [item]` looks up any item.
+- **Browser categories** - Filter the Auction House by blocks, tools, food, books, potions or other.
+- **Watchlist** - Get notified when an item you watch is listed or sold, including on login.
+- **Timed bidding auctions** - `/auction timed` lists items for a set time with escrowed bids and anti-snipe protection.
+- **Partial buying** - Buy part of a stacked listing; the rest stays on sale.
+- **Featured listings** - Pin a listing to the top of the browser for a fee.
+- **Gifting, relist, seller stats, leaderboard, staff inspect and an audit log**, plus experimental Folia support and Bedrock-friendly menus.
+
+![Price history hints](https://i.ibb.co/rVCvy5f/price-hints.png)
+
+![Browser categories](https://i.ibb.co/zWX8bBQf/browser-categories.png)
+
+![Timed bidding auctions](https://i.ibb.co/zT1QkXMw/timed-auctions.png)
+
+## What's New - v2.4.0
 
 ### Economy Controls
 Keep your economy healthy with three new tools, all configured in `auction.yml` and ready to use out of the box.
 
-- **Item blacklist** – Block materials (with `*` wildcards such as `*_SPAWN_EGG`) or custom display names from being listed or requested. Applies to `/auction sell`, the sell menu, buy orders and the live auction queue. Enabled by default with a list of admin-only items (bedrock, barrier, command blocks, structure blocks, spawners, …). Staff can bypass it with `ezauction.bypass.blacklist`.
-- **Price limits** – Cap the maximum price of a listing or order and set a minimum/maximum **per-item** price for individual materials (for example, keep diamonds between 5 and 500 each). Stops price dumping and alt-account money transfers. Off by default; bypass with `ezauction.bypass.pricelimits`.
-- **Sales tax** – Withhold a percentage of the seller's payout on listings, buy orders and live auctions: a built-in money sink for your economy. Buyers always pay the listed price and sellers see exactly how much was deducted. Add rank discounts with permission tiers (for example `ezauction.tax.vip: 2.5`) or exempt players entirely with `ezauction.tax.exempt`. Off by default.
+- **Item blacklist** - Block materials (with `*` wildcards such as `*_SPAWN_EGG`) or custom display names from being listed or requested. Applies to `/auction sell`, the sell menu, buy orders and the live auction queue. Enabled by default with a list of admin-only items (bedrock, barrier, command blocks, structure blocks, spawners, …). Staff can bypass it with `ezauction.bypass.blacklist`.
+- **Price limits** - Cap the maximum price of a listing or order and set a minimum/maximum **per-item** price for individual materials (for example, keep diamonds between 5 and 500 each). Stops price dumping and alt-account money transfers. Off by default; bypass with `ezauction.bypass.pricelimits`.
+- **Sales tax** - Withhold a percentage of the seller's payout on listings, buy orders and live auctions: a built-in money sink for your economy. Buyers always pay the listed price and sellers see exactly how much was deducted. Add rank discounts with permission tiers (for example `ezauction.tax.vip: 2.5`) or exempt players entirely with `ezauction.tax.exempt`. Off by default.
 - All new messages are translated into English, Dutch, Spanish and Chinese.
 
 <details>
@@ -54,21 +72,21 @@ sales-tax:
 </details>
 
 ### Also since v2.3.1
-- **Folia groundwork** – All scheduler calls now go through a Folia-aware compatibility layer. Official Folia support is not enabled yet.
-- **Minecraft 26.4 support** – Built against Paper 26.4 while still running on Paper 1.21+.
-- **Security fix** – Players could drag items out of the Buy Orders overview. This is fixed; update if you run 2.3.1 or older.
-- **Hologram fixes** – Holograms are now tagged correctly, re-attach after restarts and can be removed with `/auctionhologram clear`, with a safer two-step `--untagged` confirmation.
-- **Live auction escrow safety** – If the economy plugin fails to credit a seller when a live auction ends, the winner is refunded and the item is returned to the seller.
+- **Folia groundwork** - All scheduler calls now go through a Folia-aware compatibility layer (see v2.5.0 for experimental Folia support).
+- **Minecraft 26.4 support** - Built against Paper 26.4 while still running on Paper 1.21+.
+- **Security fix** - Players could drag items out of the Buy Orders overview. This is fixed; update if you run 2.3.1 or older.
+- **Hologram fixes** - Holograms are now tagged correctly, re-attach after restarts and can be removed with `/auctionhologram clear`, with a safer two-step `--untagged` confirmation.
+- **Live auction escrow safety** - If the economy plugin fails to credit a seller when a live auction ends, the winner is refunded and the item is returned to the seller.
 
 ### Highlights from v2.3.0
 
-- **Live auction seller management** – Players with `ezauction.auction.live.sell` can now queue items directly from the Live Auction browser (sell button in the GUI) or via `/liveauction sell`. On enqueue, a chat message confirms the queue position. `/liveauction cancel` removes the entry and refunds the deposit; a cancel button also appears in the GUI while the player has a queued entry. Admins with `ezauction.auction.live.admin` can force-cancel any active auction with `/liveauction cancel <id>`.
-- **`/bid` command** (alias `/livebid`) – Dedicated command for live auction interactions: place bids (`/bid <amount>`), view session status, and manage per-player countdown preferences. Bids can also be placed by clicking the suggestion in the live auction chat message.
-- **Per-player notification preferences** – Toggle countdowns with `/bid notify [on|off]` and select display type with `/bid notify display <types…>`. Preferences persist across restarts in `live-preferences.yml` (or a MySQL table).
-- **[EzCountdown](https://modrinth.com/plugin/ezcountdown) integration** (optional soft-dependency) – Display live auction countdowns via `ACTION_BAR`, `BOSS_BAR`, `TITLE`, `SCOREBOARD`, or `CHAT`.
-- **Clickable bid messages & item hover previews** – The bid announcement in chat links directly to `/bid <next-minimum>`; hovering the item name shows enchantments, potion effects, and shulker box contents on hover.
-- **Five new Bukkit events** – `LiveAuctionStartedEvent` (cancellable), `LiveAuctionBidPlacedEvent` (cancellable), `LiveAuctionEndedEvent`, `LiveAuctionPlayerJoinedEvent`, `LiveAuctionPlayerLeftEvent`.
-- **Live Auctions shortcut in Auction House** – A quick-access beacon button (slot 47) in the main `/auction` browser opens the Live Auction picker directly, without having to type `/liveauction`.
+- **Live auction seller management** - Players with `ezauction.auction.live.sell` can now queue items directly from the Live Auction browser (sell button in the GUI) or via `/liveauction sell`. On enqueue, a chat message confirms the queue position. `/liveauction cancel` removes the entry and refunds the deposit; a cancel button also appears in the GUI while the player has a queued entry. Admins with `ezauction.auction.live.admin` can force-cancel any active auction with `/liveauction cancel <id>`.
+- **`/bid` command** (alias `/livebid`) - Dedicated command for live auction interactions: place bids (`/bid <amount>`), view session status, and manage per-player countdown preferences. Bids can also be placed by clicking the suggestion in the live auction chat message.
+- **Per-player notification preferences** - Toggle countdowns with `/bid notify [on|off]` and select display type with `/bid notify display <types…>`. Preferences persist across restarts in `live-preferences.yml` (or a MySQL table).
+- **[EzCountdown](https://modrinth.com/plugin/ezcountdown) integration** (optional soft-dependency) - Display live auction countdowns via `ACTION_BAR`, `BOSS_BAR`, `TITLE`, `SCOREBOARD`, or `CHAT`.
+- **Clickable bid messages & item hover previews** - The bid announcement in chat links directly to `/bid <next-minimum>`; hovering the item name shows enchantments, potion effects, and shulker box contents on hover.
+- **Five new Bukkit events** - `LiveAuctionStartedEvent` (cancellable), `LiveAuctionBidPlacedEvent` (cancellable), `LiveAuctionEndedEvent`, `LiveAuctionPlayerJoinedEvent`, `LiveAuctionPlayerLeftEvent`.
+- **Live Auctions shortcut in Auction House** - A quick-access beacon button (slot 47) in the main `/auction` browser opens the Live Auction picker directly, without having to type `/liveauction`.
 
 ![Live Auction Queue GUI: browse, join, and manage live auctions](https://i.ibb.co/3mgZ7nKC/image.png)
 
@@ -78,51 +96,51 @@ sales-tax:
 
 ### Fixes & Other Additions
 
-- **Claim GUI** – `/auction claim` and the Claims button in the browser now open a 54-slot GUI showing each pending return item with its expiry date displayed in the item lore. A single **Claim All** button collects everything at once; a **Back** button returns to the auction browser.
-- **Configurable claim expiry** – Set `claim.expiry-days` in `auction.yml` (default `7`) to control how many days pending return items are held before expiry is shown in the Claim GUI.
-- **First-bid minimum fix** – The opening bid on a live auction now only requires the starting price; the increment is applied to subsequent bids only. Sending an empty `/bid` response automatically places the minimum bid.
+- **Claim GUI** - `/auction claim` and the Claims button in the browser now open a 54-slot GUI showing each pending return item with its expiry date displayed in the item lore. A single **Claim All** button collects everything at once; a **Back** button returns to the auction browser.
+- **Configurable claim expiry** - Set `claim.expiry-days` in `auction.yml` (default `7`) to control how many days pending return items are held before expiry is shown in the Claim GUI.
+- **First-bid minimum fix** - The opening bid on a live auction now only requires the starting price; the increment is applied to subsequent bids only. Sending an empty `/bid` response automatically places the minimum bid.
 
 ## Why Use EzAuction?
 
 ![Auction House browser: paginated, searchable listings with price overlays](https://i.ibb.co/ks3WjqQ2/ez-auction-auction-house.png)
 
-- **Menu-first trading** – Paginated browsers, sell/order editors, and confirmation popups keep every transaction guided and click-friendly.
-- **Listings + buy orders** – Run timed sales, reserve balance for buy requests, and fulfill either side straight from the GUI or command flow.
+- **Menu-first trading** - Paginated browsers, sell/order editors, and confirmation popups keep every transaction guided and click-friendly.
+- **Listings + buy orders** - Run timed sales, reserve balance for buy requests, and fulfill either side straight from the GUI or command flow.
 
 ![Buy orders GUI](https://i.ibb.co/27hNgZgx/ez-auction-buy-orders.png)
 
 ![Listing editor with price and quantity controls](https://i.ibb.co/KxyrpHQk/ez-auction-listing.png)
 
-- **Team auctions** – [TeamsAPI](https://modrinth.com/plugin/teams-api) integration lets team members co-list and co-claim auctions, perfect for faction and skyblock economies.
+- **Team auctions** - [TeamsAPI](https://modrinth.com/plugin/teams-api) integration lets team members co-list and co-claim auctions, perfect for faction and skyblock economies.
 
 ![Team Auction GUI](https://i.ibb.co/vCYzR3R6/image.png)
 
-- **Async persistence & fallbacks** – Listings and history write through dedicated executors, automatically falling back to YAML storage if MySQL is unreachable.
-- **Offline-safe returns** – Expired or undeliverable items go to a claimable stash with login reminders and `/auction claim` recovery.
-- **Rank-aware limits** – Plug in a custom `AuctionListingLimitResolver` service to scale slot caps with ranks, islands, or progression data.
-- **Smart value overlays** – Surface configured price hints or pipe in [EzShops](https://modrinth.com/plugin/ezshops) buy/sell estimates directly into menu lore.
-- **Economy controls** – Item blacklist, price limits and sales tax keep your server economy balanced (new in 2.4.0).
+- **Async persistence & fallbacks** - Listings and history write through dedicated executors, automatically falling back to YAML storage if MySQL is unreachable.
+- **Offline-safe returns** - Expired or undeliverable items go to a claimable stash with login reminders and `/auction claim` recovery.
+- **Rank-aware limits** - Plug in a custom `AuctionListingLimitResolver` service to scale slot caps with ranks, islands, or progression data.
+- **Smart value overlays** - Surface configured price hints or pipe in [EzShops](https://modrinth.com/plugin/ezshops) buy/sell estimates directly into menu lore.
+- **Economy controls** - Item blacklist, price limits and sales tax keep your server economy balanced (new in 2.4.0).
 
 ![EzShops price overlay in listing lore](https://i.ibb.co/fzcXWVjq/ez-auction-shop-pricing.png)
 
 ## Feature Highlights
-- **Configurable menus & translations** – Override browser/confirm layouts, filler glass, and button text across the bundled English, Dutch, Spanish, and Chinese menu files.
-- **Flexible storage** – Start on lightweight YAML or flip to production-ready MySQL with connection pooling, SSL flags, and table prefixes.
-- **Asynchronous history** – Background save queues batch player history writes to keep gameplay responsive, even during heavy auction traffic.
-- **Player protections** – Deposit refunds, balance checks, expiry sweeps, and inventory-aware delivery prevent dupes and lost currency.
-- **PlaceholderAPI support** – Drop `%ezauction_*%` placeholders into scoreboards, holograms, or chat to surface active listings, orders, limits, and pending returns.
-- **Integration-ready API** – Register Bukkit services to override listing caps or provide custom value providers without forking the plugin.
-- **Enchant-aware search** – Search `sharpness v`, `fortune 3`, or `minecraft:looting` to find listings and buy orders carrying exact enchantment stacks - supports roman numerals, numeric levels, namespaced keys, and underscore/space variants.
-- **Shulker box previews** – Buyers can inspect shulker contents directly from the auction browser before purchasing.
+- **Configurable menus & translations** - Override browser/confirm layouts, filler glass, and button text across the bundled English, Dutch, Spanish, and Chinese menu files.
+- **Flexible storage** - Start on lightweight YAML or flip to production-ready MySQL with connection pooling, SSL flags, and table prefixes.
+- **Asynchronous history** - Background save queues batch player history writes to keep gameplay responsive, even during heavy auction traffic.
+- **Player protections** - Deposit refunds, balance checks, expiry sweeps, and inventory-aware delivery prevent dupes and lost currency.
+- **PlaceholderAPI support** - Drop `%ezauction_*%` placeholders into scoreboards, holograms, or chat to surface active listings, orders, limits, and pending returns.
+- **Integration-ready API** - Register Bukkit services to override listing caps or provide custom value providers without forking the plugin.
+- **Enchant-aware search** - Search `sharpness v`, `fortune 3`, or `minecraft:looting` to find listings and buy orders carrying exact enchantment stacks - supports roman numerals, numeric levels, namespaced keys, and underscore/space variants.
+- **Shulker box previews** - Buyers can inspect shulker contents directly from the auction browser before purchasing.
 
 ![Shulker box contents preview in the auction browser](https://i.ibb.co/5xS8T77Q/image.png)
 
 ## Discord Integration
-- **Standalone webhook** – Post colour-coded embed notifications to any Discord channel by pasting a webhook URL into `discord.yml`. No DiscordSRV or bot setup required.
-- **DiscordSRV support** – Optionally route notifications through an existing DiscordSRV installation with optional account-linking and role-gating per event.
-- **Four event types** – Receive a message whenever an auction is listed, sold, bid on, or cancelled, each styled with its own accent colour (green / blue / yellow / red).
-- **Live admin commands** – Configure, enable, disable, and test the webhook in-game with `/auctiondiscord webhook` - changes take effect instantly without a restart.
-- **Async & non-blocking** – All HTTP calls run on a background thread; a failed delivery is logged at WARNING level and never interrupts gameplay.
+- **Standalone webhook** - Post colour-coded embed notifications to any Discord channel by pasting a webhook URL into `discord.yml`. No DiscordSRV or bot setup required.
+- **DiscordSRV support** - Optionally route notifications through an existing DiscordSRV installation with optional account-linking and role-gating per event.
+- **Four event types** - Receive a message whenever an auction is listed, sold, bid on, or cancelled, each styled with its own accent colour (green / blue / yellow / red).
+- **Live admin commands** - Configure, enable, disable, and test the webhook in-game with `/auctiondiscord webhook` - changes take effect instantly without a restart.
+- **Async & non-blocking** - All HTTP calls run on a background thread; a failed delivery is logged at WARNING level and never interrupts gameplay.
 
 <details>
 <summary>Discord Webhook Quick Setup</summary>
@@ -152,10 +170,10 @@ For the full DiscordSRV integration guide and all options, see the [Discord inte
 </details>
 
 ## Hologram Features
-- **Auction holograms** – Place interactive holograms in the world to display live auction stats, top listings, or buy order summaries. Supports click/touch interaction for quick info and future actions.
-- **Performance optimized** – Configurable max hologram count and batch update options ensure smooth gameplay even with many holograms active.
-- **Permission and proximity controls** – Optionally restrict hologram visibility and interaction by permission node or player proximity (distance).
-- **Configurable types** – Choose which auction stats or listings to display via hologram type selection.
+- **Auction holograms** - Place interactive holograms in the world to display live auction stats, top listings, or buy order summaries. Supports click/touch interaction for quick info and future actions.
+- **Performance optimized** - Configurable max hologram count and batch update options ensure smooth gameplay even with many holograms active.
+- **Permission and proximity controls** - Optionally restrict hologram visibility and interaction by permission node or player proximity (distance).
+- **Configurable types** - Choose which auction stats or listings to display via hologram type selection.
 
 <details>
 <summary>Hologram Configuration</summary>
@@ -185,19 +203,19 @@ holograms:
 
 ![Live Auction Queue GUI: browse, join, or queue your own item](https://i.ibb.co/3mgZ7nKC/image.png)
 
-- **Queue the spotlight listings** – Flip `live-auctions.enabled` on (and `queue-enabled` if you want a rolling lineup) so fresh sales are staged for broadcast and visible through `/liveauction`.
-- **Sell from the GUI** – The Live Auction browser shows a sell button for players with `ezauction.auction.live.sell`. One click opens the sell menu pre-configured for the live queue – no command needed.
-- **Queue position feedback** – After queuing an item, the seller receives a chat confirmation with their position number. If the queue is disabled, the auction starts immediately and a different confirmation is shown.
-- **Cancel anytime** – A cancel button appears in the GUI while the player has a queued entry; clicking it (or running `/liveauction cancel`) dequeues the item and refunds the deposit.
-- **Admin force-cancel** – OPs and players with `ezauction.auction.live.admin` can stop an active auction immediately via `/liveauction cancel <auction-id>`. All bids are refunded and the item is returned to the seller.
-- **`/bid` command** – Bidders place bids with `/bid <amount>` or by clicking the clickable suggestion in chat. `/bid notify` and `/bid notify display` manage per-player countdown preferences.
-- **Hype them in chat** – Keep `display-in-chat` enabled to broadcast live listings every `announcement-interval-ticks` ticks with clickable bid links and hover previews on the item name.
+- **Queue the spotlight listings** - Flip `live-auctions.enabled` on (and `queue-enabled` if you want a rolling lineup) so fresh sales are staged for broadcast and visible through `/liveauction`.
+- **Sell from the GUI** - The Live Auction browser shows a sell button for players with `ezauction.auction.live.sell`. One click opens the sell menu pre-configured for the live queue - no command needed.
+- **Queue position feedback** - After queuing an item, the seller receives a chat confirmation with their position number. If the queue is disabled, the auction starts immediately and a different confirmation is shown.
+- **Cancel anytime** - A cancel button appears in the GUI while the player has a queued entry; clicking it (or running `/liveauction cancel`) dequeues the item and refunds the deposit.
+- **Admin force-cancel** - OPs and players with `ezauction.auction.live.admin` can stop an active auction immediately via `/liveauction cancel <auction-id>`. All bids are refunded and the item is returned to the seller.
+- **`/bid` command** - Bidders place bids with `/bid <amount>` or by clicking the clickable suggestion in chat. `/bid notify` and `/bid notify display` manage per-player countdown preferences.
+- **Hype them in chat** - Keep `display-in-chat` enabled to broadcast live listings every `announcement-interval-ticks` ticks with clickable bid links and hover previews on the item name.
 
 ![Live auction chat messages with clickable bid links](https://i.ibb.co/8LjtSrdM/image.png)
 
 ![Item hover preview showing enchantments and shulker contents](https://i.ibb.co/3mDfTnKc/image.png)
 
-- **Curate from the live menu** – The Live Auctions GUI shows queue position, seller names, price summaries, and highlights your own entry with a badge and enchant glow.
+- **Curate from the live menu** - The Live Auctions GUI shows queue position, seller names, price summaries, and highlights your own entry with a badge and enchant glow.
 
 ## Commands & Permissions
 | Command | Description | Permission |
@@ -240,13 +258,13 @@ holograms:
 | Optional: Menu localisation overrides | Duplicate the bundled `_nl`, `_es`, or `_zh` menu files to keep translations in sync with your branding. |
 
 ### Configuration Overview
-- **Storage selection** – Toggle `storage.type` between `yaml` and `mysql`; MySQL connections support SSL flags and pool tuning.
-- **Menus** – `menu.browser` and `menu.confirm` control inventory sizes, filler panes, and navigation slots across all language variants.
-- **Sell & order editors** – Configure default price suggestions and click adjustments for both listing and buy-order editors.
-- **Listing rules** – Clamp durations, enforce minimum pricing, schedule custom duration options, and reserve refundable deposits, with automatic executor-based expiry sweeps.
-- **Menu interactions** – Tweak click increments, confirmation buttons, and chat prompts through `messages/menu-interactions_*.yml` per locale.
-- **Live auctions** – Manage `live-auctions.enabled`, `queue-enabled`, `display-in-chat`, and `announcement-interval-ticks` to stage listings for announcements or GUI previews.
-- **Value display** – Display configured material prices or EzShops-sourced estimates, templated through `values.format`.
+- **Storage selection** - Toggle `storage.type` between `yaml` and `mysql`; MySQL connections support SSL flags and pool tuning.
+- **Menus** - `menu.browser` and `menu.confirm` control inventory sizes, filler panes, and navigation slots across all language variants.
+- **Sell & order editors** - Configure default price suggestions and click adjustments for both listing and buy-order editors.
+- **Listing rules** - Clamp durations, enforce minimum pricing, schedule custom duration options, and reserve refundable deposits, with automatic executor-based expiry sweeps.
+- **Menu interactions** - Tweak click increments, confirmation buttons, and chat prompts through `messages/menu-interactions_*.yml` per locale.
+- **Live auctions** - Manage `live-auctions.enabled`, `queue-enabled`, `display-in-chat`, and `announcement-interval-ticks` to stage listings for announcements or GUI previews.
+- **Value display** - Display configured material prices or EzShops-sourced estimates, templated through `values.format`.
 
 ### Optional Integrations
 - Expose a custom `AuctionListingLimitResolver` service to scale listing caps with ranks, islands, or other progression data.
@@ -416,10 +434,10 @@ materials:
 
 EzAuction works with any Vault economy, but it is built to shine next to its sibling plugins:
 
-- **[EzEconomy](https://modrinth.com/plugin/ezeconomy)** – A modern Vault economy provider. Recommended for best compatibility with EzAuction deposits, escrow, buy orders and sales tax.
-- **[EzShops](https://modrinth.com/plugin/ezshops)** – Dynamic shop menus, sign trading and player shops. Install it next to EzAuction to show live shop buy/sell prices in listing lore (`values.mode: ezshops-buy` or `ezshops-sell`) so players price items fairly.
-- **[TeamsAPI](https://modrinth.com/plugin/teams-api)** – Unlocks team-scoped auctions for faction and skyblock servers.
-- **[EzCountdown](https://modrinth.com/plugin/ezcountdown)** – Adds action bar, boss bar and title countdowns to live auctions.
+- **[EzEconomy](https://modrinth.com/plugin/ezeconomy)** - A modern Vault economy provider. Recommended for best compatibility with EzAuction deposits, escrow, buy orders and sales tax.
+- **[EzShops](https://modrinth.com/plugin/ezshops)** - Dynamic shop menus, sign trading and player shops. Install it next to EzAuction to show live shop buy/sell prices in listing lore (`values.mode: ezshops-buy` or `ezshops-sell`) so players price items fairly.
+- **[TeamsAPI](https://modrinth.com/plugin/teams-api)** - Unlocks team-scoped auctions for faction and skyblock servers.
+- **[EzCountdown](https://modrinth.com/plugin/ezcountdown)** - Adds action bar, boss bar and title countdowns to live auctions.
 
 Running one of them already? The others plug in with zero extra configuration.
 

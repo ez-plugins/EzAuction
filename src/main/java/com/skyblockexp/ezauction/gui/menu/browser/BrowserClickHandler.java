@@ -10,6 +10,8 @@ import com.skyblockexp.ezauction.gui.menu.LiveAuctionPickerMenu;
 import com.skyblockexp.ezauction.gui.view.ActivityTab;
 import com.skyblockexp.ezauction.gui.view.BrowserView;
 import com.skyblockexp.ezauction.gui.view.ConfirmAction;
+import com.skyblockexp.ezauction.gui.view.ListingCategory;
+import com.skyblockexp.ezauction.market.MarketService;
 import com.skyblockexp.ezauction.model.AuctionListing;
 import com.skyblockexp.ezauction.model.AuctionOperationResult;
 import com.skyblockexp.ezauction.model.AuctionOrder;
@@ -36,6 +38,14 @@ public final class BrowserClickHandler {
     private final Supplier<AuctionActivityMenu> activityMenuSupplier;
     private final Supplier<ClaimMenu> claimMenuSupplier;
     private final Supplier<LiveAuctionPickerMenu> livePickerMenuSupplier;
+    private MarketService market;
+    private java.util.function.Consumer<Player> timedMenuOpener;
+
+    /** Enables category tabs, quantity buttons, watch toggle and the timed-auction shortcut. */
+    public void setMarket(MarketService market, java.util.function.Consumer<Player> timedMenuOpener) {
+        this.market = market;
+        this.timedMenuOpener = timedMenuOpener;
+    }
 
     public BrowserClickHandler(
             BrowserMenuContext ctx,
@@ -61,11 +71,11 @@ public final class BrowserClickHandler {
     public void handleBrowserClick(Player player, BrowserMenuHolder holder, String action,
             ItemStack clicked, InventoryClickEvent event) {
         if (BrowserActions.PREVIOUS.equalsIgnoreCase(action)) {
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page() - 1));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page() - 1));
             return;
         }
         if (BrowserActions.NEXT.equalsIgnoreCase(action)) {
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page() + 1));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page() + 1));
             return;
         }
         if (action == null) {
@@ -75,19 +85,37 @@ public final class BrowserClickHandler {
             player.closeInventory();
             return;
         }
+        if (BrowserActions.CATEGORY.equalsIgnoreCase(action)) {
+            String categoryName = ctx.itemTagStorage.getString(clicked, ctx.listingKey);
+            try {
+                searchHandler.setCategory(player.getUniqueId(), ListingCategory.valueOf(categoryName));
+            } catch (IllegalArgumentException | NullPointerException ex) {
+                searchHandler.setCategory(player.getUniqueId(), ListingCategory.ALL);
+            }
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), 0));
+            return;
+        }
+        if (BrowserActions.TIMED_AUCTIONS.equalsIgnoreCase(action)) {
+            if (timedMenuOpener != null) {
+                player.closeInventory();
+                Player target = player;
+                runSync(player, () -> timedMenuOpener.accept(target));
+            }
+            return;
+        }
         if (BrowserActions.TOGGLE_LISTINGS.equalsIgnoreCase(action)) {
-            runSync(() -> openBrowserCallback.open(player, BrowserView.LISTINGS, 0));
+            runSync(player, () -> openBrowserCallback.open(player, BrowserView.LISTINGS, 0));
             return;
         }
         if (BrowserActions.TOGGLE_ORDERS.equalsIgnoreCase(action)) {
-            runSync(() -> openBrowserCallback.open(player, BrowserView.ORDERS, 0));
+            runSync(player, () -> openBrowserCallback.open(player, BrowserView.ORDERS, 0));
             return;
         }
         if (BrowserActions.TOGGLE_TEAM_LISTINGS.equalsIgnoreCase(action)) {
             if (!ctx.auctionManager.isTeamAuctionsAvailable() || !player.hasPermission("ezauction.auction.team")) {
                 return;
             }
-            runSync(() -> openBrowserCallback.open(player, BrowserView.TEAM_LISTINGS, 0));
+            runSync(player, () -> openBrowserCallback.open(player, BrowserView.TEAM_LISTINGS, 0));
             return;
         }
         if (BrowserActions.SEARCH.equalsIgnoreCase(action)) {
@@ -142,14 +170,14 @@ public final class BrowserClickHandler {
         String listingId = ctx.itemTagStorage.getString(clicked, ctx.listingKey);
         if (listingId == null) {
             sendMessage(player, ctx.messages.listingNotFound());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page()));
             return;
         }
 
         AuctionListing listing = menuBuilder.findListing(listingId);
         if (listing == null) {
             sendMessage(player, ctx.messages.listingUnavailable());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page()));
             return;
         }
 
@@ -168,7 +196,7 @@ public final class BrowserClickHandler {
             if (result.message() != null && !result.message().isEmpty()) {
                 player.sendMessage(result.message());
             }
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page()));
             return;
         }
 
@@ -182,7 +210,7 @@ public final class BrowserClickHandler {
             return;
         }
 
-        runSync(() -> openListingConfirmMenu(player, holder, listingId));
+        runSync(player, () -> openListingConfirmMenu(player, holder, listingId));
     }
 
     // -------------------------------------------------------------------------
@@ -191,7 +219,15 @@ public final class BrowserClickHandler {
 
     public void handleConfirmClick(Player player, ConfirmMenuHolder holder, String action, ItemStack clicked) {
         if (BrowserActions.CANCEL.equalsIgnoreCase(action)) {
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            return;
+        }
+        if (BrowserActions.BUY_QUANTITY.equalsIgnoreCase(action)) {
+            handleQuantityPurchase(player, holder, clicked);
+            return;
+        }
+        if (BrowserActions.WATCH_TOGGLE.equalsIgnoreCase(action)) {
+            handleWatchToggle(player, holder, clicked);
             return;
         }
         if (!BrowserActions.CONFIRM.equalsIgnoreCase(action)) {
@@ -217,7 +253,7 @@ public final class BrowserClickHandler {
             AuctionListing listing = menuBuilder.findListing(targetId);
             if (listing == null) {
                 sendMessage(player, ctx.messages.listingUnavailable());
-                runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+                runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
                 return;
             }
             if (tryOpenShulkerPreview(player, listing.item(), holder.view(), holder.previousPage(),
@@ -228,7 +264,7 @@ public final class BrowserClickHandler {
             AuctionOrder order = menuBuilder.findOrder(targetId);
             if (order == null) {
                 sendMessage(player, ctx.messages.orderUnavailable());
-                runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+                runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
                 return;
             }
             if (tryOpenShulkerPreview(player, order.requestedItem(), holder.view(), holder.previousPage(),
@@ -270,14 +306,14 @@ public final class BrowserClickHandler {
         String orderId = ctx.itemTagStorage.getString(clicked, ctx.listingKey);
         if (orderId == null) {
             sendMessage(player, ctx.messages.orderNotFound());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page()));
             return;
         }
 
         AuctionOrder order = menuBuilder.findOrder(orderId);
         if (order == null) {
             sendMessage(player, ctx.messages.orderUnavailable());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page()));
             return;
         }
 
@@ -295,7 +331,7 @@ public final class BrowserClickHandler {
             if (result.message() != null && !result.message().isEmpty()) {
                 player.sendMessage(result.message());
             }
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page()));
             return;
         }
 
@@ -314,19 +350,68 @@ public final class BrowserClickHandler {
             return;
         }
 
-        runSync(() -> openOrderConfirmMenu(player, holder, orderId));
+        runSync(player, () -> openOrderConfirmMenu(player, holder, orderId));
+    }
+
+    private void handleQuantityPurchase(Player player, ConfirmMenuHolder holder, ItemStack clicked) {
+        if (!player.hasPermission("ezauction.auction.buy")) {
+            sendMessage(player, ctx.messages.buyNoPermission());
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            return;
+        }
+        String listingId = ctx.itemTagStorage.getString(clicked, ctx.listingKey);
+        int quantity;
+        try {
+            quantity = Integer.parseInt(ctx.itemTagStorage.getString(clicked, ctx.actionTypeKey));
+        } catch (NumberFormatException | NullPointerException ex) {
+            quantity = 0;
+        }
+        if (listingId == null || quantity <= 0) {
+            sendMessage(player, ctx.messages.listingNotFound());
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            return;
+        }
+        AuctionOperationResult result = ctx.auctionManager.purchaseListing(player, listingId, quantity);
+        if (result.message() != null && !result.message().isEmpty()) {
+            player.sendMessage(result.message());
+        }
+        runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+    }
+
+    private void handleWatchToggle(Player player, ConfirmMenuHolder holder, ItemStack clicked) {
+        String listingId = ctx.itemTagStorage.getString(clicked, ctx.listingKey);
+        AuctionListing listing = listingId != null ? menuBuilder.findListing(listingId) : null;
+        if (market == null || listing == null || listing.item() == null) {
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            return;
+        }
+        Material material = listing.item().getType();
+        String name = com.skyblockexp.ezauction.market.WatchlistService.friendly(material);
+        if (market.watchlist().isWatching(player.getUniqueId(), material)) {
+            market.watchlist().remove(player.getUniqueId(), material);
+            player.sendMessage(market.messages().get("watch.removed", "item", name));
+        } else {
+            switch (market.watchlist().add(player.getUniqueId(), material)) {
+                case ADDED -> player.sendMessage(market.messages().get("watch.added", "item", name));
+                case ALREADY_WATCHING -> player.sendMessage(market.messages().get("watch.already", "item", name));
+                case LIMIT_REACHED -> player.sendMessage(market.messages().get("watch.limit",
+                        "max", String.valueOf(market.watchlist().maxEntries())));
+            }
+        }
+        BrowserMenuHolder previous = new BrowserMenuHolder(player.getUniqueId(), holder.previousPage(), holder.view());
+        runSync(player, () -> openListingConfirmMenu(player, previous, listingId));
     }
 
     private void handleListingConfirm(Player player, ConfirmMenuHolder holder, ItemStack clicked) {
         if (!player.hasPermission("ezauction.auction.buy")) {
             sendMessage(player, ctx.messages.buyNoPermission());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
             return;
         }
         String listingId = ctx.itemTagStorage.getString(clicked, ctx.listingKey);
         if (listingId == null) {
             sendMessage(player, ctx.messages.listingNotFound());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
             return;
         }
 
@@ -334,32 +419,32 @@ public final class BrowserClickHandler {
         if (result.message() != null && !result.message().isEmpty()) {
             player.sendMessage(result.message());
         }
-        runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+        runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
     }
 
     private void handleOrderConfirm(Player player, ConfirmMenuHolder holder, ItemStack clicked) {
         if (!player.hasPermission("ezauction.auction.fulfill")) {
             sendMessage(player, ctx.messages.fulfillNoPermission());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
             return;
         }
         String orderId = ctx.itemTagStorage.getString(clicked, ctx.listingKey);
         if (orderId == null) {
             sendMessage(player, ctx.messages.orderNotFound());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
             return;
         }
 
         AuctionOrder order = menuBuilder.findOrder(orderId);
         if (order == null) {
             sendMessage(player, ctx.messages.orderUnavailable());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
             return;
         }
 
         if (!player.getInventory().containsAtLeast(order.requestedItem(), order.requestedItem().getAmount())) {
             sendMessage(player, ctx.messages.fulfillInsufficientItems());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
             return;
         }
 
@@ -367,14 +452,14 @@ public final class BrowserClickHandler {
         if (result.message() != null && !result.message().isEmpty()) {
             player.sendMessage(result.message());
         }
-        runSync(() -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
+        runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.previousPage()));
     }
 
     private void openListingConfirmMenu(Player player, BrowserMenuHolder holder, String listingId) {
         Inventory inv = menuBuilder.buildListingConfirmInventory(player, holder, listingId);
         if (inv == null) {
             sendMessage(player, ctx.messages.listingUnavailable());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page()));
         } else {
             player.openInventory(inv);
         }
@@ -384,7 +469,7 @@ public final class BrowserClickHandler {
         Inventory inv = menuBuilder.buildOrderConfirmInventory(player, holder, orderId);
         if (inv == null) {
             sendMessage(player, ctx.messages.orderUnavailable());
-            runSync(() -> openBrowserCallback.open(player, holder.view(), holder.page()));
+            runSync(player, () -> openBrowserCallback.open(player, holder.view(), holder.page()));
         } else {
             player.openInventory(inv);
         }
@@ -399,7 +484,7 @@ public final class BrowserClickHandler {
             return false;
         }
         ItemStack source = item.clone();
-        runSync(() -> openShulkerPreview(player, source, view, page, confirmAction, targetId));
+        runSync(player, () -> openShulkerPreview(player, source, view, page, confirmAction, targetId));
         return true;
     }
 
@@ -497,7 +582,7 @@ public final class BrowserClickHandler {
         player.sendMessage(ChatColor.translateAlternateColorCodes('&', message));
     }
 
-    private void runSync(Runnable runnable) {
-        Scheduler.run(ctx.plugin, runnable);
+    private void runSync(Player player, Runnable runnable) {
+        Scheduler.runFor(ctx.plugin, player, runnable);
     }
 }

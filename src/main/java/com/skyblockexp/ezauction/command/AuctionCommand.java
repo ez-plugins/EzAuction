@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.bukkit.ChatColor;
@@ -57,6 +58,7 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
     private final AuctionListingRules listingRules;
     private final LiveAuctionMenu liveAuctionMenu;
     private final AuctionCommandMessageConfiguration messages;
+    private final Map<String, AuctionSubcommand> extensions = new java.util.LinkedHashMap<>();
 
     public AuctionCommand(AuctionManager auctionManager, AuctionMenu auctionMenu, AuctionSellMenu auctionSellMenu,
             AuctionOrderMenu auctionOrderMenu, AuctionTransactionHistory transactionHistory,
@@ -71,6 +73,11 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
         this.listingRules = Objects.requireNonNull(listingRules, "listingRules");
         this.liveAuctionMenu = Objects.requireNonNull(liveAuctionMenu, "liveAuctionMenu");
         this.messages = messages != null ? messages : AuctionCommandMessageConfiguration.defaults();
+    }
+
+    /** Registers an extra {@code /auction <name>} subcommand (watchlist, price lookup, timed auctions...). */
+    public void registerSubcommand(AuctionSubcommand subcommand) {
+        extensions.put(subcommand.name().toLowerCase(Locale.ENGLISH), subcommand);
     }
 
     @Override
@@ -115,6 +122,11 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
         }
 
         String subcommand = args[0].toLowerCase(Locale.ENGLISH);
+        AuctionSubcommand extension = extensions.get(subcommand);
+        if (extension != null) {
+            extension.execute(player, label, args);
+            return true;
+        }
         if (subcommand.equals("sell")) {
             handleSell(player, label, args);
             return true;
@@ -651,10 +663,20 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             List<String> subcommands = new ArrayList<>(List.of("sell", "order", "cancel", "history", "claim", "team"));
+            for (AuctionSubcommand extension : extensions.values()) {
+                if (extension.permission() == null || sender.hasPermission(extension.permission())) {
+                    subcommands.add(extension.name());
+                }
+            }
             if (!auctionManager.liveAuctionsEnabled()) {
                 subcommands.add("live");
             }
             return filter(args[0], subcommands);
+        }
+
+        AuctionSubcommand extension = args.length >= 2 ? extensions.get(args[0].toLowerCase(Locale.ENGLISH)) : null;
+        if (extension != null && sender instanceof Player completer) {
+            return filter(args[args.length - 1], extension.complete(completer, args));
         }
 
         if (args.length == 2 && args[0].equalsIgnoreCase("sell")) {

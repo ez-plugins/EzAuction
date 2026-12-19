@@ -355,6 +355,13 @@ public class AuctionSellMenu {
         return item;
     }
 
+    private com.skyblockexp.ezauction.market.MarketService market;
+
+    /** Shows recent sale prices (price history) next to the price controls. */
+    public void setMarket(com.skyblockexp.ezauction.market.MarketService market) {
+        this.market = market;
+    }
+
     private ItemStack createPriceDisplay(SellMenuHolder holder) {
         AuctionMenuInteractionConfiguration.ButtonLayoutConfiguration definition = layout.priceDisplay();
         ItemStack item = createBaseItem(definition.button());
@@ -371,6 +378,9 @@ public class AuctionSellMenu {
                 lore.add(ChatColor.GRAY + "Recommended Price: " + ChatColor.GOLD + formatPrice(recommended));
             }
             lore.add(ChatColor.GRAY + "Use the buttons above to adjust.");
+            if (market != null) {
+                lore.addAll(market.sellPriceLore(holder.state().item(), holder.state().quantity()));
+            }
             if (minimumPrice > 0.0D) {
                 lore.add(ChatColor.GRAY + "Minimum Price: " + ChatColor.GOLD + formatPrice(minimumPrice));
             }
@@ -630,7 +640,7 @@ public class AuctionSellMenu {
 
         event.setCancelled(true);
         pendingPriceInputs.remove(playerId);
-        Scheduler.run(plugin,
+        Scheduler.runFor(plugin, event.getPlayer(),
                 () -> handleCustomPriceInput(event.getPlayer(), state, event.getMessage()));
     }
 
