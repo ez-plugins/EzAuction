@@ -23,7 +23,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.ChatColor;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
 import java.util.*;
@@ -235,6 +234,22 @@ public class AuctionManager {
      */
     public AuctionOperationResult purchaseListing(Player buyer, String listingId) {
         return listingService.purchaseListing(buyer, listingId);
+    }
+
+    /**
+     * Buys {@code quantity} items from a listing (a partial purchase when smaller than the stack).
+     *
+     * @param quantity number of items to buy; {@code 0} buys the whole listing
+     */
+    public AuctionOperationResult purchaseListing(Player buyer, String listingId, int quantity) {
+        return listingService.purchaseListing(buyer, listingId, quantity);
+    }
+
+    /** Registers the market feature callbacks and the partial-buying toggle on the listing service. */
+    public void configureMarket(com.skyblockexp.ezauction.market.MarketHooks hooks, boolean partialBuying) {
+        listingService.setMarketHooks(hooks);
+        expiryService.setMarketHooks(hooks);
+        listingService.setPartialBuyingEnabled(partialBuying);
     }
 
     /**

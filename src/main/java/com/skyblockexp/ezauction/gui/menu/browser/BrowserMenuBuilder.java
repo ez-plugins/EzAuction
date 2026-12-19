@@ -6,7 +6,9 @@ import com.skyblockexp.ezauction.gui.holder.ConfirmMenuHolder;
 import com.skyblockexp.ezauction.gui.util.AuctionMenuUtils;
 import com.skyblockexp.ezauction.gui.view.BrowserView;
 import com.skyblockexp.ezauction.gui.view.ConfirmAction;
+import com.skyblockexp.ezauction.gui.view.ListingCategory;
 import com.skyblockexp.ezauction.gui.view.ListingSort;
+import com.skyblockexp.ezauction.market.MarketService;
 import com.skyblockexp.ezauction.gui.view.OrderSort;
 import com.skyblockexp.ezauction.model.AuctionListing;
 import com.skyblockexp.ezauction.model.AuctionOrder;
@@ -35,6 +37,20 @@ public final class BrowserMenuBuilder {
 
     private final BrowserMenuContext ctx;
     private final BrowserSearchHandler searchHandler;
+    private MarketService market;
+
+    /** Enables category tabs, price-history lore, partial buying and watch buttons. */
+    public void setMarket(MarketService market) {
+        this.market = market;
+    }
+
+    private int effectivePerPage() {
+        // Categories use the row above the navigation bar for tabs, so one row fewer is available for listings.
+        if (market != null && market.categoriesEnabled()) {
+            return Math.max(1, Math.min(ctx.listingsPerPage, ctx.browserConfig.size() - 18));
+        }
+        return ctx.listingsPerPage;
+    }
 
     public BrowserMenuBuilder(BrowserMenuContext ctx, BrowserSearchHandler searchHandler) {
         this.ctx = ctx;
@@ -53,6 +69,8 @@ public final class BrowserMenuBuilder {
         UUID playerId = player.getUniqueId();
         String searchQuery = searchHandler.getSearchQuery(playerId);
         String normalizedQuery = searchQuery != null ? searchQuery.toLowerCase(Locale.ENGLISH) : null;
+        ListingCategory category = market != null && market.categoriesEnabled()
+                ? searchHandler.getCategory(playerId) : ListingCategory.ALL;
 
         List<AuctionListing> listings;
         if (view == BrowserView.LISTINGS) {
@@ -70,18 +88,27 @@ public final class BrowserMenuBuilder {
         }
         if (view == BrowserView.LISTINGS || view == BrowserView.TEAM_LISTINGS) {
             searchHandler.filterListings(listings, normalizedQuery);
+            if (category != ListingCategory.ALL) {
+                listings.removeIf(l -> l == null || !category.matches(l.item()));
+            }
         }
         List<AuctionOrder> orders = view == BrowserView.ORDERS
                 ? new ArrayList<>(ctx.auctionManager.listActiveOrders())
                 : Collections.emptyList();
         if (view == BrowserView.ORDERS) {
             searchHandler.filterOrders(orders, normalizedQuery);
+            if (category != ListingCategory.ALL) {
+                orders.removeIf(o -> o == null || !category.matches(o.requestedItem()));
+            }
         }
 
         ListingSort listingSort = searchHandler.getListingSort(playerId);
         OrderSort orderSort = searchHandler.getOrderSort(playerId);
         if (view == BrowserView.LISTINGS || view == BrowserView.TEAM_LISTINGS) {
             listingSort.sort(listings);
+            if (market != null) {
+                market.featured().promote(listings);
+            }
         }
         if (view == BrowserView.ORDERS) {
             orderSort.sort(orders);
@@ -89,7 +116,7 @@ public final class BrowserMenuBuilder {
 
         int totalEntries = (view == BrowserView.LISTINGS || view == BrowserView.TEAM_LISTINGS)
                 ? listings.size() : orders.size();
-        int entriesPerPage = Math.max(1, ctx.listingsPerPage);
+        int entriesPerPage = Math.max(1, effectivePerPage());
         int totalPages = Math.max(1, (int) Math.ceil(totalEntries / (double) entriesPerPage));
         int currentPage = Math.max(0, Math.min(page, totalPages - 1));
 
@@ -121,6 +148,9 @@ public final class BrowserMenuBuilder {
                 lore = (view == BrowserView.LISTINGS || view == BrowserView.TEAM_LISTINGS)
                         ? List.of(ChatColor.GRAY + "No items are currently listed.")
                         : List.of(ChatColor.GRAY + "No buy orders are currently active.");
+            }
+            if (!searching && category != ListingCategory.ALL && market != null) {
+                lore = List.of(market.messages().get("category.empty", "category", market.categoryName(category)));
             }
             int emptySlot = ctx.browserConfig.emptyListingSlot();
             if (emptySlot >= 0 && emptySlot < inventory.getSize()) {
@@ -269,6 +299,10 @@ public final class BrowserMenuBuilder {
         setPersistent(liveAuctionButton, ctx.actionKey, BrowserActions.LIVE_AUCTION);
         inventory.setItem(47, liveAuctionButton);
 
+        if (market != null && market.categoriesEnabled()) {
+            addCategoryTabs(inventory, category);
+        }
+
         return inventory;
     }
 
@@ -326,7 +360,96 @@ public final class BrowserMenuBuilder {
             inventory.setItem(cancelSlot, cancel);
         }
 
+        addConfirmExtras(inventory, player, listing);
+
         return inventory;
+    }
+
+    // -------------------------------------------------------------------------
+    // Market features: category tabs, quantity buttons, watch toggle
+    // -------------------------------------------------------------------------
+
+    private static final int FIRST_TAB_SLOT = 36;
+    private static final int TIMED_BUTTON_SLOT = 43;
+
+    private void addCategoryTabs(Inventory inventory, ListingCategory selected) {
+        if (inventory.getSize() < 54) {
+            return;
+        }
+        int slot = FIRST_TAB_SLOT;
+        for (ListingCategory category : ListingCategory.values()) {
+            boolean active = category == selected;
+            String name = market.categoryName(category);
+            ItemStack tab = createButton(category.icon(),
+                    (active ? ChatColor.GREEN + "\u25B6 " : ChatColor.GRAY) + ChatColor.stripColor(name),
+                    List.of(active ? market.messages().get("category.selected")
+                            : market.messages().get("category.click")));
+            ItemMeta meta = tab.getItemMeta();
+            if (meta != null) {
+                meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ENCHANTS);
+                if (active) {
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 1, true);
+                }
+                tab.setItemMeta(meta);
+            }
+            setPersistent(tab, ctx.actionKey, BrowserActions.CATEGORY);
+            setPersistent(tab, ctx.listingKey, category.name());
+            inventory.setItem(slot++, tab);
+        }
+        if (market.timedAuctions() != null && market.timedAuctions().enabled()) {
+            ItemStack timed = createButton(Material.CLOCK, market.messages().get("timed.gui.button-title"),
+                    List.of(market.messages().get("timed.gui.button-lore"),
+                            market.messages().get("timed.gui.button-count",
+                                    "count", String.valueOf(market.timedAuctions().active().size())),
+                            "", market.messages().get("timed.gui.button-click")));
+            setPersistent(timed, ctx.actionKey, BrowserActions.TIMED_AUCTIONS);
+            inventory.setItem(TIMED_BUTTON_SLOT, timed);
+        }
+    }
+
+    private void addConfirmExtras(Inventory inventory, Player player, AuctionListing listing) {
+        if (market == null || inventory.getSize() < 27) {
+            return;
+        }
+        ItemStack item = listing.item();
+        int total = item != null ? Math.max(1, item.getAmount()) : 1;
+        if (market.partialBuyingEnabled() && total > 1) {
+            java.util.TreeSet<Integer> options = new java.util.TreeSet<>();
+            options.add(1);
+            if (total > 16) {
+                options.add(16);
+            }
+            if (total > 32) {
+                options.add(32);
+            }
+            options.add(Math.max(1, total / 2));
+            options.remove(total);
+            int slot = 19;
+            for (int qty : options) {
+                if (slot > 22) {
+                    break;
+                }
+                double price = com.skyblockexp.ezauction.util.EconomyUtils.normalizeCurrency(
+                        listing.price() * qty / total);
+                ItemStack button = createButton(Material.GOLD_NUGGET,
+                        market.messages().get("partial.button", "quantity", String.valueOf(qty)),
+                        List.of(market.messages().get("partial.lore", "price",
+                                ctx.transactionService.formatCurrency(price))));
+                setPersistent(button, ctx.actionKey, BrowserActions.BUY_QUANTITY);
+                setPersistent(button, ctx.listingKey, listing.id());
+                setPersistent(button, ctx.actionTypeKey, String.valueOf(qty));
+                inventory.setItem(slot++, button);
+            }
+        }
+        if (market.watchlist().enabled() && item != null && player.hasPermission("ezauction.auction.watch")) {
+            boolean watching = market.watchlist().isWatching(player.getUniqueId(), item.getType());
+            ItemStack watch = createButton(watching ? Material.ENDER_EYE : Material.ENDER_PEARL,
+                    market.messages().get(watching ? "watch.button-on" : "watch.button-off"),
+                    List.of(market.messages().get("watch.button-lore")));
+            setPersistent(watch, ctx.actionKey, BrowserActions.WATCH_TOGGLE);
+            setPersistent(watch, ctx.listingKey, listing.id());
+            inventory.setItem(25, watch);
+        }
     }
 
     /**
@@ -414,6 +537,12 @@ public final class BrowserMenuBuilder {
                 + ctx.transactionService.formatCurrency(listing.price()));
         appendEstimatedValue(display, lore);
         appendShopPrice(display, lore);
+        if (market != null) {
+            if (market.featured().isFeatured(listing.id())) {
+                lore.add(market.messages().get("featured.lore"));
+            }
+            lore.addAll(market.listingPriceLore(display, listing.price()));
+        }
         lore.add(ChatColor.GRAY + "Expires: " + ChatColor.YELLOW
                 + DateUtil.formatDate(listing.expiryEpochMillis()));
         if (listing.isTeamListing()) {

@@ -11,7 +11,6 @@ import com.skyblockexp.ezauction.notification.AuctionNotificationService;
 import com.skyblockexp.ezauction.history.AuctionTransactionHistoryService;
 import com.skyblockexp.ezauction.claim.AuctionClaimService;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -30,7 +29,12 @@ public class AuctionExpiryService {
     private final AuctionClaimService claimService;
     private final AuctionTransactionService transactionService;
     private final Map<UUID, List<ItemStack>> pendingReturns;
-    private BukkitTask expiryTask;
+    private Scheduler.Task expiryTask;
+    private volatile com.skyblockexp.ezauction.market.MarketHooks marketHooks = com.skyblockexp.ezauction.market.MarketHooks.NONE;
+
+    public void setMarketHooks(com.skyblockexp.ezauction.market.MarketHooks hooks) {
+        this.marketHooks = hooks != null ? hooks : com.skyblockexp.ezauction.market.MarketHooks.NONE;
+    }
 
     public AuctionExpiryService(JavaPlugin plugin,
                                Map<String, AuctionListing> listings,
@@ -88,6 +92,11 @@ public class AuctionExpiryService {
                 claimService.returnListingItem(listing, pendingReturns);
                 notificationService.notifySellerExpiry(listing);
                 transactionHistoryService.recordListingTransactionHistory(listing, null);
+                try {
+                    marketHooks.onExpired(listing);
+                } catch (RuntimeException ex) {
+                    plugin.getLogger().warning("[Market] onExpired hook failed: " + ex.getMessage());
+                }
                 changed = true;
             }
         }

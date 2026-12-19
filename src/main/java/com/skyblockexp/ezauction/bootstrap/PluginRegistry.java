@@ -40,6 +40,7 @@ public final class PluginRegistry {
 
     private GuiAndCommandSetupComponent.GuiSetupResult guiResult;
     private ServiceSetupComponent.ServiceSetupResult serviceResult;
+    private com.skyblockexp.ezauction.market.MarketService market;
     private CompatibilityAndStorageComponent.Result storageResult;
 
     public PluginRegistry(EzAuctionPlugin plugin) {
@@ -101,6 +102,13 @@ public final class PluginRegistry {
                     serviceResult.claimService);
             // Wire bid menu into picker so joining an auction opens the bid GUI
             guiResult.liveAuctionPickerMenu.setBidMenu(guiResult.bidMenu);
+            try {
+                market = com.skyblockexp.ezauction.bootstrap.component.MarketSetupComponent.setup(
+                        plugin, configuration, serviceResult, guiResult);
+            } catch (Throwable t) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "[Bootstrap] Market features failed to start; the rest of the plugin keeps working.", t);
+            }
             plugin.getLogger().info("[Bootstrap] Step 4/5 OK.");
 
             plugin.getLogger().info("[Bootstrap] Step 5/5 - registering commands and listeners...");
@@ -218,7 +226,9 @@ public final class PluginRegistry {
     }
 
     public void disableAll() {
-        // No-op for minimal registry.
+        if (market != null) {
+            market.disable();
+        }
     }
 
     public AuctionConfiguration getConfiguration() {

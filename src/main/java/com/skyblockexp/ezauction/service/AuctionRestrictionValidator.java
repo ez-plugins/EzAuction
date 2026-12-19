@@ -17,12 +17,12 @@ import org.bukkit.inventory.ItemStack;
  * Applies the item blacklist and price limits from {@link AuctionRestrictions} to listing and
  * buy order creation. Players holding the bypass permissions are never restricted.
  */
-final class AuctionRestrictionValidator {
+public final class AuctionRestrictionValidator {
 
     private final AuctionConfiguration configuration;
     private final AuctionTransactionService transactionService;
 
-    AuctionRestrictionValidator(AuctionConfiguration configuration, AuctionTransactionService transactionService) {
+    public AuctionRestrictionValidator(AuctionConfiguration configuration, AuctionTransactionService transactionService) {
         this.configuration = configuration;
         this.transactionService = transactionService;
     }
@@ -32,7 +32,7 @@ final class AuctionRestrictionValidator {
      *
      * @return a failure result when a rule is violated, or empty when the request is allowed
      */
-    Optional<AuctionOperationResult> validate(Player player, ItemStack item, double totalPrice) {
+    public Optional<AuctionOperationResult> validate(Player player, ItemStack item, double totalPrice) {
         AuctionConfiguration current = current();
         if (current == null || item == null) {
             return Optional.empty();

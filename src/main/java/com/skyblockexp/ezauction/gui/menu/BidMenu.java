@@ -22,7 +22,6 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -122,7 +121,7 @@ public final class BidMenu implements Listener {
         player.openInventory(inv);
 
         // Schedule periodic refresh
-        BukkitTask task = Scheduler.runTimer(plugin, () -> {
+        Scheduler.Task task = Scheduler.runForTimer(plugin, player, () -> {
             BidMenuHolder h = openMenus.get(player.getUniqueId());
             if (h == null || !h.auctionId.equals(auctionId)) return;
             Optional<LiveAuctionState> refreshed = liveAuctionService.getActiveAuction(auctionId);
@@ -370,7 +369,7 @@ public final class BidMenu implements Listener {
         event.setCancelled(true);
         String input = event.getMessage().trim();
 
-        Scheduler.run(plugin, () -> {
+        Scheduler.runFor(plugin, player, () -> {
             if ("cancel".equalsIgnoreCase(input)) {
                 open(player, auctionId);
                 return;
@@ -430,7 +429,7 @@ public final class BidMenu implements Listener {
         final UUID viewerId;
         final String auctionId;
         final Inventory inventory;
-        private BukkitTask refreshTask;
+        private Scheduler.Task refreshTask;
 
         BidMenuHolder(UUID viewerId, String auctionId, Inventory inventory) {
             this.viewerId = viewerId;
@@ -438,7 +437,7 @@ public final class BidMenu implements Listener {
             this.inventory = inventory;
         }
 
-        void setRefreshTask(BukkitTask task) { this.refreshTask = task; }
+        void setRefreshTask(Scheduler.Task task) { this.refreshTask = task; }
 
         void cancelRefresh() {
             if (refreshTask != null) {

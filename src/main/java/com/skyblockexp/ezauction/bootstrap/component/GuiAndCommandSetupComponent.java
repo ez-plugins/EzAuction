@@ -114,7 +114,12 @@ public class GuiAndCommandSetupComponent {
         AuctionCommand auctionCommand = new AuctionCommand(auctionManager, auctionMenu, auctionSellMenu, auctionOrderMenu, transactionHistory, transactionService, configuration.listingRules(), liveAuctionMenu, commandMessageConfiguration);
         AuctionHologramConfiguration hologramConfiguration = configuration.hologramConfiguration();
         HologramPlatform hologramPlatform = compatibilityFacade.hologramPlatform();
-        boolean hologramSupportAvailable = hologramPlatform.isSupported();
+        // Holograms scan and update entities across the whole world, which Folia's regionised threading forbids.
+        boolean hologramSupportAvailable = hologramPlatform.isSupported() && !com.skyblockexp.ezauction.compat.Scheduler.isFolia();
+        if (hologramPlatform.isSupported() && com.skyblockexp.ezauction.compat.Scheduler.isFolia()
+                && hologramConfiguration != null && hologramConfiguration.enabled()) {
+            plugin.getLogger().warning("Auction holograms are not supported on Folia and stay disabled.");
+        }
         AuctionHologramManager hologramManager = null;
         AuctionHologramCommand hologramCommand = null;
         if (hologramConfiguration != null && hologramConfiguration.enabled() && hologramSupportAvailable) {

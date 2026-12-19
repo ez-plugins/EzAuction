@@ -22,7 +22,6 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 
 /**
  * Manages EzAuction holographic displays backed by version-specific entities.
@@ -37,7 +36,7 @@ public final class AuctionHologramManager {
     private final Map<UUID, HologramEntry> trackedDisplays = new HashMap<>();
 
     private String markerKey;
-    private BukkitTask updateTask;
+    private Scheduler.Task updateTask;
 
     public AuctionHologramManager(JavaPlugin plugin, AuctionManager auctionManager,
             AuctionTransactionService transactionService, AuctionHologramConfiguration configuration,

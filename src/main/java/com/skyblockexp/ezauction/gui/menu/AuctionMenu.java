@@ -147,6 +147,13 @@ public class AuctionMenu implements Listener {
         this.activityMenu = activityMenu;
     }
 
+    /** Enables the market features in the browser (categories, price history, partial buying, watchlist). */
+    public void setMarket(com.skyblockexp.ezauction.market.MarketService market,
+            java.util.function.Consumer<Player> timedMenuOpener) {
+        menuBuilder.setMarket(market);
+        clickHandler.setMarket(market, timedMenuOpener);
+    }
+
     public void setClaimMenu(ClaimMenu claimMenu) {
         this.claimMenu = claimMenu;
     }
@@ -191,7 +198,7 @@ public class AuctionMenu implements Listener {
         }
         event.setCancelled(true);
         searchHandler.removePendingSearchInput(playerId);
-        Scheduler.run(plugin,
+        Scheduler.runFor(plugin, event.getPlayer(),
                 () -> searchHandler.handleSearchInput(event.getPlayer(), prompt, event.getMessage()));
     }
 
@@ -234,7 +241,7 @@ public class AuctionMenu implements Listener {
         if (!player.isOnline()) {
             return;
         }
-        Scheduler.run(plugin,
+        Scheduler.runFor(plugin, player,
                 () -> clickHandler.reopenPreviewOrigin(player, holder));
     }
 

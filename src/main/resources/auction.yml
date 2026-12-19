@@ -150,3 +150,78 @@ sales-tax:
   tiers: []
   # tiers:
   #   - "ezauction.tax.vip: 2.5"
+
+# Market features. Every feature can be switched off on its own; the defaults work out of the box.
+market:
+  # Records completed sales so the browser and sell menu can show what an item usually sells for.
+  price-history:
+    enabled: true
+    max-samples-per-item: 100
+    window-days: 7
+    show-in-browser: true
+    show-in-sell-menu: true
+  # Category tabs (blocks, tools, food, books, potions, other) in the browser. Uses the row above the
+  # navigation bar, so the browser shows 36 listings per page instead of 45 while this is enabled.
+  categories:
+    enabled: true
+  # /auction watch: players are told when an item they watch is listed or sold (queued while offline).
+  watchlist:
+    enabled: true
+    max-entries: 27
+    notify-on-listed: true
+    notify-on-sold: true
+    max-pending-notifications: 20
+  # "You earned $X from N sales while you were away" summary on login. Sales are paid out instantly
+  # through Vault; this only controls the summary message.
+  offline-earnings:
+    enabled: true
+    max-detail-lines: 5
+  # Buy part of a stacked listing (quantity buttons in the purchase confirmation menu).
+  partial-buying:
+    enabled: true
+  # Timed bidding next to the fixed-price listings (/auction timed). Separate from live auctions.
+  timed-auctions:
+    enabled: true
+    min-duration-minutes: 10
+    max-duration-minutes: 10080
+    default-duration-minutes: 1440
+    # A new bid must beat the highest bid by this percentage, or the flat amount, whichever is larger.
+    min-increment-percent: 5.0
+    min-increment-flat: 1.0
+    # A bid placed in the last anti-snipe-seconds extends the auction to anti-snipe-extend-seconds from now.
+    anti-snipe-seconds: 30
+    anti-snipe-extend-seconds: 30
+    max-per-player: 5
+  # Login warning for listings that are about to run out.
+  expiry-reminders:
+    enabled: true
+    warn-minutes: 60
+  # /auction relist: put listings that expired unsold back on sale (the item is taken from the player's
+  # inventory again). Expired listings are remembered for retention-days.
+  relist:
+    enabled: true
+    retention-days: 14
+    max-per-player: 10
+    duration-hours: 24
+  # /auction top and the %ezauction_top_<rank>_name|sales|revenue% placeholders.
+  leaderboard:
+    enabled: true
+    size: 10
+  # audit.log in the plugin folder: one line per listing, sale, cancellation and expiry (rotated at max-size-kb).
+  audit-log:
+    enabled: true
+    max-size-kb: 5120
+  # /auction inspect <player>: staff view of a player's purchase/sale history (ezauction.admin.inspect).
+  admin-inspect:
+    enabled: true
+  # /auction gift <player> [amount]: give the held item to an online player for free.
+  gifting:
+    enabled: true
+    require-confirm: true
+    confirm-seconds: 15
+  # /auction feature: pay a fee to pin a listing to the top of the browser. The fee is removed from the economy.
+  featured:
+    enabled: true
+    price: 500.0
+    duration-hours: 24
+    max-active: 5

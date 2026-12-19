@@ -19,6 +19,15 @@ The main auction house command.
 | `history <player>` | `/auction history Steve` | `ezauction.auction.history.others` | View another player's history |
 | `team` | `/auction team` | `ezauction.auction.team` | Browse your team's listings |
 | `team sell` | `/auction team sell` | `ezauction.auction.team.sell` | Create a team-scoped listing |
+| `watch [add\|remove\|list] [item]` | `/auction watch diamond` | `ezauction.auction.watch` | Get notified when an item is listed or sold |
+| `price [item]` | `/auction price diamond` | `ezauction.auction` | Recent sale prices of an item |
+| `timed ...` | `/auction timed sell 100 6h` | `ezauction.auction.timed` | Timed (bidding) auctions |
+| `relist [list\|<n>]` | `/auction relist 1` | `ezauction.auction.relist` | Put an expired listing back on sale (item must be in your inventory) |
+| `seller <player>` | `/auction seller Steve` | `ezauction.auction.seller` | Show a player's active listings |
+| `top [revenue\|sales]` | `/auction top sales` | `ezauction.auction.top` | Seller leaderboard |
+| `inspect <player> [page]` | `/auction inspect Steve` | `ezauction.admin.inspect` | Staff: a player's history and active listing count |
+| `gift <player> [amount]` | `/auction gift Steve` | `ezauction.auction.gift` | Give the held item to an online player (confirm with `/auction gift confirm`) |
+| `feature [number]` | `/auction feature 1` | `ezauction.auction.feature` | Pay to pin one of your listings to the top of the browser |
 | `reload` | `/auction reload` | `ezauction.admin.reload` | Reload all plugin configuration |
 
 ---

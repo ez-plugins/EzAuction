@@ -21,6 +21,10 @@ public final class BrowserActions {
     public static final String CLAIMS = "claims";
     public static final String ACTIVITY = "activity";
     public static final String LIVE_AUCTION = "live_auction";
+    public static final String CATEGORY = "category";
+    public static final String TIMED_AUCTIONS = "timed_auctions";
+    public static final String BUY_QUANTITY = "buy_quantity";
+    public static final String WATCH_TOGGLE = "watch_toggle";
 
     private BrowserActions() {}
 }

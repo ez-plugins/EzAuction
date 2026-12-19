@@ -10,6 +10,8 @@ import com.skyblockexp.ezauction.event.AuctionListingSoldEvent;
 import com.skyblockexp.ezauction.integration.TeamsIntegration;
 import com.skyblockexp.ezauction.live.LiveAuctionService;
 import com.skyblockexp.ezauction.notification.AuctionNotificationService;
+import com.skyblockexp.ezauction.market.MarketHooks;
+import com.skyblockexp.ezauction.util.EconomyUtils;
 import com.skyblockexp.ezauction.history.AuctionTransactionHistoryService;
 import com.skyblockexp.ezauction.claim.AuctionClaimService;
 import com.skyblockexp.ezauction.persistence.AuctionPersistenceManager;
@@ -44,6 +46,8 @@ public class AuctionListingService {
     private final Map<UUID, List<ItemStack>> pendingReturns;
     private final Map<String, AuctionOrder> orders; // Needed for persistence
     private final TeamsIntegration teamsIntegration;
+    private volatile MarketHooks marketHooks = MarketHooks.NONE;
+    private volatile boolean partialBuyingEnabled = true;
 
     public AuctionListingService(
             AuctionTransactionService transactionService,
@@ -92,6 +96,16 @@ public class AuctionListingService {
         this.pendingReturns = pendingReturns;
         this.orders = orders;
         this.teamsIntegration = teamsIntegration;
+    }
+
+    /** Registers the callbacks used by the market features (price history, watchlist, earnings). */
+    public void setMarketHooks(MarketHooks hooks) {
+        this.marketHooks = hooks != null ? hooks : MarketHooks.NONE;
+    }
+
+    /** Enables or disables buying part of a stack. */
+    public void setPartialBuyingEnabled(boolean enabled) {
+        this.partialBuyingEnabled = enabled;
     }
 
     public AuctionOperationResult createListing(Player seller, ItemStack item, double price, Duration duration) {
@@ -206,11 +220,21 @@ public class AuctionListingService {
         // Notify that the auction has started
         notificationService.notifyAuctionStarted(listing, seller, sanitizedDuration);
         transactionHistoryService.recordListingTransactionHistory(listing, seller);
+        marketHooks.onListed(listing, seller);
 
         return AuctionOperationResult.success("Your item has been listed for auction!");
     }
 
     public AuctionOperationResult purchaseListing(Player buyer, String listingId) {
+        return purchaseListing(buyer, listingId, 0);
+    }
+
+    /**
+     * Buys {@code quantity} items from a listing. A quantity of {@code 0} (or one covering the whole
+     * stack) buys everything; a smaller quantity is a partial purchase that leaves the rest of the
+     * listing on sale at a proportionally reduced price.
+     */
+    public AuctionOperationResult purchaseListing(Player buyer, String listingId, int quantity) {
         if (buyer == null || listingId == null || listingId.isEmpty()) {
             return AuctionOperationResult.failure("Invalid buyer or listingId.");
         }
@@ -240,55 +264,84 @@ public class AuctionListingService {
             }
         }
 
+        // Work out how much of the stack is being bought.
+        ItemStack fullItem = listing.item();
+        int totalAmount = fullItem != null ? Math.max(1, fullItem.getAmount()) : 1;
+        int buyAmount = quantity <= 0 || quantity >= totalAmount ? totalAmount : quantity;
+        boolean partial = buyAmount < totalAmount;
+        if (partial && !partialBuyingEnabled) {
+            return AuctionOperationResult.failure("Partial purchases are disabled. Buy the whole stack instead.");
+        }
+        double payPrice = partial
+                ? EconomyUtils.normalizeCurrency(listing.price() * buyAmount / totalAmount)
+                : listing.price();
+        if (payPrice <= 0.0D) {
+            return AuctionOperationResult.failure("That quantity is too small to purchase.");
+        }
+        ItemStack itemToGive = fullItem.clone();
+        itemToGive.setAmount(buyAmount);
+        AuctionListing soldPart = partial
+                ? new AuctionListing(listing.id(), listing.sellerId(), payPrice, listing.expiryEpochMillis(),
+                        itemToGive, 0.0D, listing.teamId())
+                : listing;
+
         // Fire AuctionListingSellEvent (cancellable) before sale
-        AuctionListingSellEvent sellEvent = new AuctionListingSellEvent(listing);
+        AuctionListingSellEvent sellEvent = new AuctionListingSellEvent(soldPart);
         Bukkit.getPluginManager().callEvent(sellEvent);
         if (sellEvent.isCancelled()) {
             return AuctionOperationResult.failure("This listing cannot be purchased right now.");
         }
-        ItemStack itemToGive = listing.item();
         if (!claimService.hasInventorySpace(buyer, itemToGive)) {
             return AuctionOperationResult.failure("You do not have enough inventory space.");
         }
-        AuctionOperationResult withdrawResult = transactionService.withdrawBuyer(buyer, listing.price());
+        AuctionOperationResult withdrawResult = transactionService.withdrawBuyer(buyer, payPrice);
         if (!withdrawResult.success()) {
             return withdrawResult;
         }
         boolean claimSuccess = claimService.claimListing(listingId, listings, pendingReturns);
         if (!claimSuccess) {
-            transactionService.refundBuyer(buyer, listing.price());
+            transactionService.refundBuyer(buyer, payPrice);
             return AuctionOperationResult.failure("Failed to claim the listing. You have not been charged.");
         }
-        Map<Integer, ItemStack> leftover = buyer.getInventory().addItem(itemToGive);
+        Map<Integer, ItemStack> leftover = buyer.getInventory().addItem(itemToGive.clone());
         if (!leftover.isEmpty()) {
-            claimService.storeReturnItem(buyer.getUniqueId(), itemToGive, pendingReturns);
-            transactionService.refundBuyer(buyer, listing.price());
+            listings.put(listingId, listing);
+            transactionService.refundBuyer(buyer, payPrice);
             return AuctionOperationResult.failure("Could not add item to your inventory. You have not been charged.");
         }
         AuctionTransactionService.TaxQuote taxQuote = transactionService.quoteSalesTax(listing.sellerId(),
-                listing.price(), SalesTaxConfiguration.Channel.LISTING);
-        AuctionOperationResult creditResult = transactionService.creditSeller(listing.sellerId(),
-                listing.price() - taxQuote.tax());
+                payPrice, SalesTaxConfiguration.Channel.LISTING);
+        double netToSeller = payPrice - taxQuote.tax();
+        AuctionOperationResult creditResult = transactionService.creditSeller(listing.sellerId(), netToSeller);
         if (!creditResult.success()) {
-            buyer.getInventory().removeItem(itemToGive);
-            claimService.storeReturnItem(buyer.getUniqueId(), itemToGive, pendingReturns);
-            transactionService.refundBuyer(buyer, listing.price());
+            buyer.getInventory().removeItem(itemToGive.clone());
+            listings.put(listingId, listing);
+            transactionService.refundBuyer(buyer, payPrice);
             return AuctionOperationResult.failure("Failed to credit the seller. Transaction cancelled.");
         }
-        if (listing.deposit() > 0.0D) {
+        if (partial) {
+            // Keep the rest of the stack on sale; the deposit stays with it until the last item sells.
+            ItemStack remainingItem = fullItem.clone();
+            remainingItem.setAmount(totalAmount - buyAmount);
+            listings.put(listingId, new AuctionListing(listing.id(), listing.sellerId(),
+                    EconomyUtils.normalizeCurrency(listing.price() - payPrice), listing.expiryEpochMillis(),
+                    remainingItem, listing.deposit(), listing.teamId()));
+        } else if (listing.deposit() > 0.0D) {
             transactionService.refundListingDeposit(listing.sellerId(), listing.deposit());
         }
-        listings.remove(listingId);
         persistenceManager.saveListings(new ArrayList<>(listings.values()), new ArrayList<>(orders.values()));
-        notificationService.notifySellerSale(listing);
-        transactionService.notifyTaxDeducted(listing.sellerId(), listing.price(), taxQuote);
-        transactionHistoryService.recordListingTransactionHistory(listing, buyer);
+        notificationService.notifySellerSale(soldPart);
+        transactionService.notifyTaxDeducted(listing.sellerId(), payPrice, taxQuote);
+        transactionHistoryService.recordListingTransactionHistory(soldPart, buyer);
+        marketHooks.onSold(listing, itemToGive, buyer.getUniqueId(), buyer.getName(), payPrice, netToSeller);
 
         // Fire AuctionListingSoldEvent after sale
-        AuctionListingSoldEvent soldEvent = new AuctionListingSoldEvent(listing);
+        AuctionListingSoldEvent soldEvent = new AuctionListingSoldEvent(soldPart);
         Bukkit.getPluginManager().callEvent(soldEvent);
 
-        return AuctionOperationResult.success("You have successfully purchased the listing!");
+        return AuctionOperationResult.success(partial
+                ? "You bought " + buyAmount + " of " + totalAmount + " items from the listing!"
+                : "You have successfully purchased the listing!");
     }
 
     /**
@@ -334,6 +387,11 @@ public class AuctionListingService {
         persistenceManager.saveListings(new ArrayList<>(listings.values()), new ArrayList<>(orders.values()));
         notificationService.notifySellerCancelled(listing);
         transactionHistoryService.recordListingTransactionHistory(listing, null);
+        try {
+            marketHooks.onCancelled(listing);
+        } catch (RuntimeException ex) {
+            System.err.println("[EzAuction] onCancelled hook failed: " + ex.getMessage());
+        }
         return AuctionOperationResult.success("Your listing has been cancelled and the item returned.");
     }
 

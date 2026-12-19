@@ -34,6 +34,21 @@ parent: Reference
 | `ezauction.admin.reload` | op | Reload plugin configuration via `/auction reload` |
 | `ezauction.admin.*` | op | Wildcard - all admin permissions |
 
+### Market features
+
+| Permission | Default | Description |
+|-----------|---------|-------------|
+| `ezauction.auction.watch` | true | Use `/auction watch` and the watch toggle |
+| `ezauction.auction.timed` | true | Browse and bid on timed auctions (`/auction timed`) |
+| `ezauction.auction.timed.sell` | true | Start timed auctions |
+| `ezauction.auction.timed.admin` | op | Cancel any timed auction |
+| `ezauction.auction.relist` | true | Use `/auction relist` |
+| `ezauction.auction.seller` | true | Use `/auction seller` |
+| `ezauction.auction.top` | true | Use `/auction top` |
+| `ezauction.auction.gift` | true | Use `/auction gift` |
+| `ezauction.auction.feature` | true | Use `/auction feature` |
+| `ezauction.admin.inspect` | op | Use `/auction inspect` (other players' history) |
+
 ## Permission groups (example)
 
 ### Default players

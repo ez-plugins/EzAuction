@@ -162,3 +162,93 @@ currency-type: vault
 team-auctions:
   enabled: true
 ```
+
+## Market features (`market:`)
+
+Every feature in this section has its own `enabled` toggle and is on by default. Missing keys fall back to the defaults shown.
+
+```yaml
+market:
+  price-history:
+    enabled: true
+    max-samples-per-item: 100   # sales kept per item
+    window-days: 7              # sales older than this are ignored
+    show-in-browser: true       # average / min / max / last sale in listing lore
+    show-in-sell-menu: true     # hint under the price while selling
+  categories:
+    enabled: true               # tab row in the browser; 36 listings per page instead of 45
+  watchlist:
+    enabled: true               # /auction watch
+    max-entries: 27
+    notify-on-listed: true
+    notify-on-sold: true
+    max-pending-notifications: 20   # queued per offline player
+  offline-earnings:
+    enabled: true               # login summary of sales made while away
+    max-detail-lines: 5
+  partial-buying:
+    enabled: true               # quantity buttons in the purchase confirmation menu
+  timed-auctions:
+    enabled: true               # /auction timed
+    min-duration-minutes: 10
+    max-duration-minutes: 10080
+    default-duration-minutes: 1440
+    min-increment-percent: 5.0  # a bid must beat the top bid by this %, or the flat amount below
+    min-increment-flat: 1.0
+    anti-snipe-seconds: 30
+    anti-snipe-extend-seconds: 30
+    max-per-player: 5
+  expiry-reminders:
+    enabled: true
+    warn-minutes: 60            # login warning for listings ending within this time
+  relist:
+    enabled: true               # /auction relist
+    retention-days: 14
+    max-per-player: 10
+    duration-hours: 24          # duration of a relisted listing
+  leaderboard:
+    enabled: true               # /auction top and the top_* placeholders
+    size: 10
+  audit-log:
+    enabled: true               # audit.log: listings, sales, cancellations, expiries
+    max-size-kb: 5120           # rotated once to audit.log.1 above this size
+  admin-inspect:
+    enabled: true               # /auction inspect <player>
+  gifting:
+    enabled: true               # /auction gift <player> [amount]
+    require-confirm: true       # needs /auction gift confirm within confirm-seconds
+    confirm-seconds: 15
+  featured:
+    enabled: true               # /auction feature
+    price: 500.0                # fee, removed from the economy
+    duration-hours: 24
+    max-active: 5               # featured listings at the same time
+```
+
+Notes:
+
+- Gifts remove the item from the sender first; if the recipient's inventory is full (or they leave) the rest waits in `/auction claim`. Gifts fire the cancellable `AuctionGiftEvent` and are written to `audit.log`.
+- Featured listings are pinned to the top of the browser with a star until the time is up or the listing ends; the fee is refunded if the listing cannot be featured after paying.
+- Relisting takes the item from the player's inventory again (the expired item was already returned), so items cannot be duplicated; if the new listing is rejected the item is given back.
+- `audit.log` is written on a background thread and player-controlled text is sanitised so lines cannot be forged.
+- Sales are always paid out immediately through Vault, including to offline sellers. `offline-earnings` only controls the login summary message.
+- Partial purchases charge proportionally. The remainder stays listed and the listing deposit is kept until the last item is sold.
+- Timed auctions escrow the bid: the money is withdrawn when a player bids and refunded when they are outbid. Sales tax applies to the seller payout.
+- Messages are in the `market:` block of `messages_<lang>.yml` (en, es, nl, zh).
+
+### Bedrock / Geyser
+
+All text input (search, custom prices) uses chat prompts, and there are no anvil or sign inputs, so Bedrock players can use every feature. The new menu actions (category tabs, quantity buttons, watch toggle, bidding) use plain left-clicks; commands (`/auction watch`, `/auction timed bid <id> <amount>`, `/auction price`) are available as alternatives. Right-click (cancel own listing) and shift-click (shulker preview) in the existing browser are not available on Bedrock; use `/auction cancel`.
+
+### PlaceholderAPI
+
+Besides the listing counters, these placeholders are available (prefix `%ezauction_`):
+
+| Placeholder | Value |
+|-------------|-------|
+| `seller_sales`, `seller_revenue`, `seller_revenue_raw` | The player's lifetime sales and earnings (formatted / raw number) |
+| `watchlist_count` | Items the player watches |
+| `relist_available` | Expired listings the player can relist |
+| `timed_active` | Active timed auctions |
+| `top_<rank>_name`, `top_<rank>_sales`, `top_<rank>_revenue` | Leaderboard entry, e.g. `%ezauction_top_1_name%` (`-` if empty) |
+| `average_<material>` | Recent average price, e.g. `%ezauction_average_diamond%` |

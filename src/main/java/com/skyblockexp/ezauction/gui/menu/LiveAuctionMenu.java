@@ -35,7 +35,6 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitRunnable;
 
 /**
  * Displays the queued live auctions in a dedicated GUI.
@@ -399,16 +398,16 @@ public final class LiveAuctionMenu implements Listener {
             case ACTION_REFRESH -> reopenAsync(player);
             case ACTION_BROWSE -> {
                 player.closeInventory();
-                Scheduler.run(plugin, () -> auctionMenu.openBrowser(player));
+                Scheduler.runFor(plugin, player, () -> auctionMenu.openBrowser(player));
             }
             case ACTION_BACK -> {
                 player.closeInventory();
-                Scheduler.run(plugin, () -> auctionMenu.openBrowser(player));
+                Scheduler.runFor(plugin, player, () -> auctionMenu.openBrowser(player));
             }
             case ACTION_SELL -> {
                 if (player.hasPermission("ezauction.auction.live.sell") && sellMenu != null) {
                     player.closeInventory();
-                    Scheduler.run(plugin, () -> {
+                    Scheduler.runFor(plugin, player, () -> {
                         LiveSellContext.mark(player.getUniqueId());
                         sellMenu.openSellMenu(player, Target.LIVE);
                     });
@@ -433,12 +432,7 @@ public final class LiveAuctionMenu implements Listener {
     }
 
     private void reopenAsync(Player player) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                open(player);
-            }
-        }.runTask(plugin);
+        Scheduler.runFor(plugin, player, () -> open(player));
     }
 
     private static final class LiveAuctionMenuHolder implements InventoryHolder {

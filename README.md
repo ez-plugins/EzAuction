@@ -5,9 +5,9 @@
 [![codecov](https://codecov.io/gh/ez-plugins/ezauction/graph/badge.svg)](https://codecov.io/gh/ez-plugins/ezauction)
 [![Java](https://img.shields.io/badge/java-21%2B-blue)](https://adoptium.net/)
 
-**EzAuction** is a modern, extensible auction house plugin for Paper, Purpur, Folia and Spigot servers (Minecraft 1.21 – 26.4). It features a user-friendly GUI, robust API, and comprehensive event system for both server owners and plugin developers.
+**EzAuction** is a modern, extensible auction house plugin for Paper, Purpur and Spigot servers (Minecraft 1.21 – 26.4). It features a user-friendly GUI, robust API, and comprehensive event system for both server owners and plugin developers.
 
-**Version 2.0.0** introduced enhanced GUI navigation, detailed confirmation dialogs, and full compatibility with EzShops 2.0.0+. **Version 2.2.0** adds Team Auctions, team-scoped listings visible and purchasable only by your team, powered by the optional [TeamsAPI](https://modrinth.com/plugin/teams-api) soft-dependency. **Version 2.3.0** overhauls the live auction engine - sellers queue items directly from the browser GUI, players bid via the `/bid` command with clickable chat suggestions, per-player countdown preferences persist across restarts, and a new Claim GUI shows pending return items with configurable expiry dates. **Version 2.3.1** hardens live-auction settlement safety by refunding winner escrow if seller payout fails. **Version 2.3.2** fixes the hologram platform (holograms are now correctly tagged, re-attached after restarts, and removable) and adds a safer `clear --untagged` two-step confirmation plus placement messages that report exact spawn coordinates. **Version 2.4.0** adds economy controls: an item blacklist, price limits and a configurable sales tax with rank-based discounts.
+**Version 2.0.0** introduced enhanced GUI navigation, detailed confirmation dialogs, and full compatibility with EzShops 2.0.0+. **Version 2.2.0** adds Team Auctions, team-scoped listings visible and purchasable only by your team, powered by the optional [TeamsAPI](https://modrinth.com/plugin/teams-api) soft-dependency. **Version 2.3.0** overhauls the live auction engine - sellers queue items directly from the browser GUI, players bid via the `/bid` command with clickable chat suggestions, per-player countdown preferences persist across restarts, and a new Claim GUI shows pending return items with configurable expiry dates. **Version 2.3.1** hardens live-auction settlement safety by refunding winner escrow if seller payout fails. **Version 2.3.2** fixes the hologram platform (holograms are now correctly tagged, re-attached after restarts, and removable) and adds a safer `clear --untagged` two-step confirmation plus placement messages that report exact spawn coordinates. **Version 2.4.0** adds economy controls: an item blacklist, price limits and a configurable sales tax with rank-based discounts. **Version 2.5.0** adds price history, browser categories, a watchlist, timed bidding auctions, featured listings, gifting and more.
 
 ---
 
@@ -33,7 +33,7 @@
 
 ## 📦 Requirements
 - Java 21 or higher ([Adoptium](https://adoptium.net/))
-- Paper, Purpur, Folia or Spigot 1.21+ (built against the Paper 26.4 API)
+- Paper, Purpur or Spigot 1.21+ (built against the Paper 26.4 API)
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) and a Vault-compatible economy plugin, such as [EzEconomy](https://modrinth.com/plugin/ezeconomy) (recommended)
 
 ## 🚀 Installation
@@ -59,6 +59,10 @@
 - **NEW in 2.0**: Low-price warnings in confirmation dialogs
 - **NEW in 2.0**: Consolidated "My Activity" menu
 - Actively maintained and open source
+- **NEW in 2.5.0**: Price history - listings show the per-item price, the recent average and how far the price is from it. `/auction price [item]`.
+- **NEW in 2.5.0**: Browser categories, watchlist with login notifications, offline earnings summary and partial buying of stacked listings.
+- **NEW in 2.5.0**: Timed bidding auctions (`/auction timed`), featured listings (`/auction feature`), gifting, relist, seller stats and leaderboard, staff inspect and an audit log. Every feature has a toggle in the `market:` section of `auction.yml`.
+- **NEW in 2.5.0**: Experimental Folia support (holograms are disabled on Folia) and Bedrock-friendly menus.
 - **NEW in 2.4.0**: Item blacklist - block materials (with `*` wildcards) or custom item names from being listed or requested. Enabled by default with admin-only items; bypass with `ezauction.bypass.blacklist`.
 - **NEW in 2.4.0**: Price limits - cap the total price and set per-item minimum/maximum prices per material. Disabled by default; bypass with `ezauction.bypass.pricelimits`.
 - **NEW in 2.4.0**: Sales tax - withhold a percentage of the seller's payout on listings, buy orders and live auctions, with permission-based rank tiers and `ezauction.tax.exempt`. Disabled by default.

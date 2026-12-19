@@ -24,7 +24,6 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -63,13 +62,13 @@ public final class LiveAuctionService {
 
     private final Queue<LiveAuctionEntry> queue = new ConcurrentLinkedQueue<>();
     private final Map<String, LiveAuctionState> activeAuctions = new ConcurrentHashMap<>();
-    private final Map<String, BukkitTask> endTasks = new ConcurrentHashMap<>();
-    private final Map<String, List<BukkitTask>> reminderTasks = new ConcurrentHashMap<>();
+    private final Map<String, Scheduler.Task> endTasks = new ConcurrentHashMap<>();
+    private final Map<String, List<Scheduler.Task>> reminderTasks = new ConcurrentHashMap<>();
 
     /** Called with the listing ID when a live auction fully resolves (sold or unsold). */
     private Consumer<String> onListingResolved;
 
-    private BukkitTask announcementTask;
+    private Scheduler.Task announcementTask;
     private boolean enabled = false;
 
     // ---- constructors ----
@@ -218,10 +217,13 @@ public final class LiveAuctionService {
             UUID sellerId = state.entry().sellerId();
             Player sellerOnline = Bukkit.getPlayer(sellerId);
             if (sellerOnline != null && sellerOnline.isOnline()) {
-                Map<Integer, ItemStack> leftover = sellerOnline.getInventory().addItem(item.clone());
-                for (ItemStack remainder : leftover.values()) {
-                    addToPendingReturns(sellerId, remainder);
-                }
+                ItemStack give = item.clone();
+                Scheduler.runOwned(sellerOnline, () -> {
+                    Map<Integer, ItemStack> leftover = sellerOnline.getInventory().addItem(give.clone());
+                    for (ItemStack remainder : leftover.values()) {
+                        addToPendingReturns(sellerId, remainder);
+                    }
+                }, () -> addToPendingReturns(sellerId, give.clone()));
             } else {
                 addToPendingReturns(sellerId, item.clone());
             }
@@ -310,9 +312,9 @@ public final class LiveAuctionService {
         if (minFinish > 0 && state.secondsRemaining() < minFinish) {
             Instant newExpiry = Instant.now().plusSeconds(minFinish);
             state.extendExpiry(newExpiry);
-            BukkitTask oldTask = endTasks.remove(state.id());
+            Scheduler.Task oldTask = endTasks.remove(state.id());
             if (oldTask != null) oldTask.cancel();
-            BukkitTask newEndTask = Scheduler.runLater(plugin, () -> endAuction(state), minFinish * 20L);
+            Scheduler.Task newEndTask = Scheduler.runLater(plugin, () -> endAuction(state), minFinish * 20L);
             endTasks.put(state.id(), newEndTask);
         }
 
@@ -429,7 +431,7 @@ public final class LiveAuctionService {
         }
 
         // Schedule end task
-        BukkitTask endTask = Scheduler.runLater(plugin, () -> endAuction(state), durationSeconds * 20L);
+        Scheduler.Task endTask = Scheduler.runLater(plugin, () -> endAuction(state), durationSeconds * 20L);
         endTasks.put(state.id(), endTask);
 
         // Schedule chat reminders
@@ -437,14 +439,14 @@ public final class LiveAuctionService {
     }
 
     private void scheduleReminders(LiveAuctionState state, long durationSeconds) {
-        List<BukkitTask> tasks = new ArrayList<>();
+        List<Scheduler.Task> tasks = new ArrayList<>();
         var cfg = configuration.countdownConfiguration();
 
         // Remind at specific remaining-second marks (e.g. 30s, 10s, 5s left)
         for (long secondsMark : cfg.chatReminderAtSeconds()) {
             if (secondsMark > 0 && secondsMark < durationSeconds) {
                 long delayTicks = (durationSeconds - secondsMark) * 20L;
-                BukkitTask t = Scheduler.runLater(plugin, () -> {
+                Scheduler.Task t = Scheduler.runLater(plugin, () -> {
                     if (activeAuctions.containsKey(state.id())) {
                         sendReminderToAll(state, secondsMark);
                     }
@@ -457,7 +459,7 @@ public final class LiveAuctionService {
         long intervalSeconds = cfg.chatReminderIntervalSeconds();
         if (intervalSeconds > 0) {
             long intervalTicks = intervalSeconds * 20L;
-            BukkitTask t = Scheduler.runTimer(plugin, () -> {
+            Scheduler.Task t = Scheduler.runTimer(plugin, () -> {
                 if (activeAuctions.containsKey(state.id())) {
                     sendReminderToAll(state, state.secondsRemaining());
                 }
@@ -527,13 +529,16 @@ public final class LiveAuctionService {
                 if (wonItem != null) {
                     Player winnerPlayer = Bukkit.getPlayer(winner);
                     if (winnerPlayer != null && winnerPlayer.isOnline()) {
-                        Map<Integer, ItemStack> leftover = winnerPlayer.getInventory().addItem(wonItem.clone());
-                        for (ItemStack remainder : leftover.values()) {
-                            addToPendingReturns(winner, remainder);
-                        }
-                        winnerPlayer.sendMessage(fmt(messages.won(),
-                                "item", LiveAuctionComponentBuilder.describeItem(wonItem),
-                                "price", transactionService.formatCurrency(winAmount)));
+                        ItemStack give = wonItem.clone();
+                        Scheduler.runOwned(winnerPlayer, () -> {
+                            Map<Integer, ItemStack> leftover = winnerPlayer.getInventory().addItem(give.clone());
+                            for (ItemStack remainder : leftover.values()) {
+                                addToPendingReturns(winner, remainder);
+                            }
+                            winnerPlayer.sendMessage(fmt(messages.won(),
+                                    "item", LiveAuctionComponentBuilder.describeItem(wonItem),
+                                    "price", transactionService.formatCurrency(winAmount)));
+                        }, () -> addToPendingReturns(winner, give.clone()));
                     } else {
                         addToPendingReturns(winner, wonItem.clone());
                     }
@@ -557,10 +562,13 @@ public final class LiveAuctionService {
                 UUID sellerId = state.entry().sellerId();
                 Player sellerOnline = Bukkit.getPlayer(sellerId);
                 if (sellerOnline != null && sellerOnline.isOnline()) {
-                    Map<Integer, ItemStack> leftover = sellerOnline.getInventory().addItem(item.clone());
-                    for (ItemStack remainder : leftover.values()) {
-                        addToPendingReturns(sellerId, remainder);
-                    }
+                    ItemStack give = item.clone();
+                    Scheduler.runOwned(sellerOnline, () -> {
+                        Map<Integer, ItemStack> leftover = sellerOnline.getInventory().addItem(give.clone());
+                        for (ItemStack remainder : leftover.values()) {
+                            addToPendingReturns(sellerId, remainder);
+                        }
+                    }, () -> addToPendingReturns(sellerId, give.clone()));
                 } else {
                     addToPendingReturns(sellerId, item.clone());
                 }
@@ -606,10 +614,10 @@ public final class LiveAuctionService {
     }
 
     private void cancelTasksForAuction(String auctionId) {
-        BukkitTask endTask = endTasks.remove(auctionId);
+        Scheduler.Task endTask = endTasks.remove(auctionId);
         if (endTask != null) endTask.cancel();
-        List<BukkitTask> reminders = reminderTasks.remove(auctionId);
-        if (reminders != null) reminders.forEach(BukkitTask::cancel);
+        List<Scheduler.Task> reminders = reminderTasks.remove(auctionId);
+        if (reminders != null) reminders.forEach(Scheduler.Task::cancel);
     }
 
     private void addToPendingReturns(UUID ownerId, ItemStack item) {
