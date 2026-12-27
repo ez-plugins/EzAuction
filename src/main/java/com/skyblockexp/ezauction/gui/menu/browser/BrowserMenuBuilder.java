@@ -1,6 +1,7 @@
 package com.skyblockexp.ezauction.gui.menu.browser;
 
 import com.skyblockexp.ezauction.config.AuctionMenuConfiguration;
+import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import com.skyblockexp.ezauction.gui.holder.BrowserMenuHolder;
 import com.skyblockexp.ezauction.gui.holder.ConfirmMenuHolder;
 import com.skyblockexp.ezauction.gui.util.AuctionMenuUtils;
@@ -120,6 +121,7 @@ public final class BrowserMenuBuilder {
         int totalPages = Math.max(1, (int) Math.ceil(totalEntries / (double) entriesPerPage));
         int currentPage = Math.max(0, Math.min(page, totalPages - 1));
 
+        boolean ordersOnly = OrdersOnlyConfig.isOrdersOnlyMode();
         BrowserMenuHolder holder = new BrowserMenuHolder(playerId, currentPage, view);
         String title = formatBrowserTitle(player, view, currentPage, totalPages);
         Inventory inventory = Bukkit.createInventory(holder, ctx.browserConfig.size(), title);
@@ -225,7 +227,7 @@ public final class BrowserMenuBuilder {
                 ChatColor.GREEN + ctx.messages.listingsClick());
         setPersistent(listingsToggle, ctx.actionKey, BrowserActions.TOGGLE_LISTINGS);
         int listingsToggleSlot = ctx.listingsToggleConfig != null ? ctx.listingsToggleConfig.slot() : 46;
-        if (listingsToggleSlot >= 0 && listingsToggleSlot < inventory.getSize()) {
+        if (!ordersOnly && listingsToggleSlot >= 0 && listingsToggleSlot < inventory.getSize()) {
             inventory.setItem(listingsToggleSlot, listingsToggle);
         }
 
@@ -238,7 +240,7 @@ public final class BrowserMenuBuilder {
             inventory.setItem(ordersToggleSlot, ordersToggle);
         }
 
-        boolean teamAvailable = ctx.auctionManager.isTeamAuctionsAvailable()
+        boolean teamAvailable = !ordersOnly && ctx.auctionManager.isTeamAuctionsAvailable()
                 && player.hasPermission("ezauction.auction.team");
         if (teamAvailable && ctx.teamListingsToggleConfig != null) {
             ItemStack teamToggle = createToggleButton(view == BrowserView.TEAM_LISTINGS,
@@ -297,7 +299,7 @@ public final class BrowserMenuBuilder {
         // while there is something to claim. /liveauction still works in that case.
         boolean claimsNeedSlot = ctx.claimsButtonConfig != null && ctx.claimsButtonConfig.slot() == 47
                 && ctx.auctionManager.countPendingReturnItems(playerId) > 0;
-        if (!claimsNeedSlot) {
+        if (!claimsNeedSlot && !ordersOnly) {
             ItemStack liveAuctionButton = createButton(Material.BEACON,
                     "&b&lLive Auctions",
                     List.of("&7Watch and bid on live auctions.", "", "&e▶ Click to open!"));
@@ -402,7 +404,8 @@ public final class BrowserMenuBuilder {
             setPersistent(tab, ctx.listingKey, category.name());
             inventory.setItem(slot++, tab);
         }
-        if (market.timedAuctions() != null && market.timedAuctions().enabled()) {
+        if (!OrdersOnlyConfig.isOrdersOnlyMode()
+                && market.timedAuctions() != null && market.timedAuctions().enabled()) {
             ItemStack timed = createButton(Material.CLOCK, market.messages().get("timed.gui.button-title"),
                     List.of(market.messages().get("timed.gui.button-lore"),
                             market.messages().get("timed.gui.button-count",

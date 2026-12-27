@@ -5,6 +5,7 @@ general:
   unknown-counterpart: "Unknown"
   unknown-item: "Unknown item"
   unknown-material: "Unknown"
+  orders-only: "&cOnly buy orders are available on this server. Use &6/orders&c or &6/order&c."
 sell:
   no-permission: "&cYou do not have permission to create auction listings."
   item-required: "&cYou must hold the item you want to list in your main hand."

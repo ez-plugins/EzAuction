@@ -5,6 +5,7 @@ general:
   unknown-counterpart: "Onbekend"
   unknown-item: "Onbekend item"
   unknown-material: "Onbekend"
+  orders-only: "&cOp deze server zijn alleen kooporders beschikbaar. Gebruik &6/orders&c of &6/order&c."
 sell:
   no-permission: "&cJe hebt geen toestemming om veilingaanbiedingen te maken."
   item-required: "&cJe moet het item dat je wilt aanbieden in je hoofdhand vasthouden."

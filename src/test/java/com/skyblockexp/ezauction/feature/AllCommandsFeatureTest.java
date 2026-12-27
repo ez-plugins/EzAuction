@@ -728,7 +728,7 @@ class AllCommandsFeatureTest {
         @Test
         void orders_player_opensAllOrdersOverview() {
             AuctionOrderMenu menu = mock(AuctionOrderMenu.class);
-            OrdersCommand cmd = new OrdersCommand(menu);
+            OrdersCommand cmd = new OrdersCommand(menu, mock(com.skyblockexp.ezauction.gui.menu.AuctionMenu.class));
             PlayerMock player = opPlayer("orders-happy");
 
             boolean handled = cmd.onCommand(player, mockCommand(), "orders", new String[]{});
@@ -740,7 +740,7 @@ class AllCommandsFeatureTest {
         @Test
         void orders_console_isRejectedWithMessage() {
             AuctionOrderMenu menu = mock(AuctionOrderMenu.class);
-            OrdersCommand cmd = new OrdersCommand(menu);
+            OrdersCommand cmd = new OrdersCommand(menu, mock(com.skyblockexp.ezauction.gui.menu.AuctionMenu.class));
             CommandSender console = mock(CommandSender.class);
 
             boolean handled = cmd.onCommand(console, mockCommand(), "orders", new String[]{});

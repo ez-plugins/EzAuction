@@ -5,6 +5,7 @@ general:
   unknown-counterpart: "未知"
   unknown-item: "未知物品"
   unknown-material: "未知"
+  orders-only: "&c本服务器仅开放收购订单。请使用 &6/orders&c 或 &6/order&c。"
 sell:
   no-permission: "&c你没有权限创建拍卖列表。"
   item-required: "&c你必须将想要上架的物品拿在主手中。"

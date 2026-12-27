@@ -5,6 +5,7 @@ import com.skyblockexp.ezauction.compat.ItemTagStorage;
 import com.skyblockexp.ezauction.config.AuctionMenuConfiguration;
 import com.skyblockexp.ezauction.config.AuctionMessageConfiguration;
 import com.skyblockexp.ezauction.config.AuctionValueConfiguration;
+import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import com.skyblockexp.ezauction.gui.holder.AbstractAuctionHolder;
 import com.skyblockexp.ezauction.gui.holder.BrowserMenuHolder;
 import com.skyblockexp.ezauction.gui.holder.ConfirmMenuHolder;
@@ -287,7 +288,9 @@ public class AuctionMenu implements Listener {
     // -------------------------------------------------------------------------
 
     private void openBrowserInternal(Player player, BrowserView view, int page) {
-        player.openInventory(menuBuilder.buildBrowserInventory(player, view, page));
+        // Every way into the browser ends up here, so orders-only mode can never show listings.
+        BrowserView shown = OrdersOnlyConfig.isOrdersOnlyMode() ? BrowserView.ORDERS : view;
+        player.openInventory(menuBuilder.buildBrowserInventory(player, shown, page));
     }
 
     private BrowserMenuContext buildContext(ItemStack browserFiller, ItemStack confirmFiller, int listingsPerPage) {

@@ -1,5 +1,6 @@
 package com.skyblockexp.ezauction.gui.menu.browser;
 import com.skyblockexp.ezauction.compat.Scheduler;
+import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 
 import com.skyblockexp.ezauction.gui.holder.BrowserMenuHolder;
 import com.skyblockexp.ezauction.gui.holder.ConfirmMenuHolder;
@@ -153,7 +154,8 @@ public final class BrowserClickHandler {
             player.closeInventory();
             AuctionActivityMenu activityMenu = activityMenuSupplier.get();
             if (activityMenu != null) {
-                activityMenu.openActivityMenu(player, ActivityTab.MY_LISTINGS);
+                activityMenu.openActivityMenu(player,
+                        OrdersOnlyConfig.isOrdersOnlyMode() ? ActivityTab.MY_ORDERS : ActivityTab.MY_LISTINGS);
             } else {
                 player.sendMessage(ChatColor.RED + "Activity menu is not available.");
             }

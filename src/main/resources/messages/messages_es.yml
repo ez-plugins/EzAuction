@@ -5,6 +5,7 @@ general:
   unknown-counterpart: "Desconocido"
   unknown-item: "Artículo desconocido"
   unknown-material: "Material desconocido"
+  orders-only: "&cEn este servidor solo están disponibles las órdenes de compra. Usa &6/orders&c o &6/order&c."
 sell:
   no-permission: "&cNo tienes permiso para crear listados de subasta."
   item-required: "&cDebes tener en la mano principal el artículo que quieres listar."

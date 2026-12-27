@@ -11,6 +11,7 @@ import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import com.skyblockexp.ezauction.command.DiscordCommand;
 import com.skyblockexp.ezauction.command.LiveAuctionCommand;
 import com.skyblockexp.ezauction.command.OrderCommand;
+import com.skyblockexp.ezauction.command.OrdersOnlyGate;
 import com.skyblockexp.ezauction.command.OrdersCommand;
 import com.skyblockexp.ezauction.config.AuctionConfiguration;
 import com.skyblockexp.ezauction.config.AuctionConfigurationLoader;
@@ -141,9 +142,11 @@ public final class PluginRegistry {
                 serviceResult.auctionManager, guiResult.liveAuctionMenu,
                 guiResult.auctionSellMenu, configuration.commandMessageConfiguration(),
                 serviceResult.liveAuctionService, configuration.backendMessages().live());
-        registerCommand("liveauction", liveCmd, liveCmd);
+        String ordersOnlyMessage = configuration.commandMessageConfiguration().general().ordersOnly();
+        OrdersOnlyGate liveGate = new OrdersOnlyGate(liveCmd, ordersOnlyMessage);
+        registerCommand("liveauction", liveGate, liveGate);
 
-        registerCommand("orders", new OrdersCommand(guiResult.auctionOrderMenu), null);
+        registerCommand("orders", new OrdersCommand(guiResult.auctionOrderMenu, guiResult.auctionMenu), null);
         registerCommand("order", new OrderCommand(guiResult.auctionOrderMenu), null);
         registerCommand("auctiondiscord", new DiscordCommand(serviceResult.discordIntegration), null);
 
@@ -193,7 +196,8 @@ public final class PluginRegistry {
                 guiResult.liveAuctionPickerMenu,
                 guiResult.bidMenu,
                 configuration.backendMessages().live());
-        registerCommand("bid", bidCommand, bidCommand);
+        OrdersOnlyGate bidGate = new OrdersOnlyGate(bidCommand, ordersOnlyMessage);
+        registerCommand("bid", bidGate, bidGate);
     }
 
     private void registerListeners() {
