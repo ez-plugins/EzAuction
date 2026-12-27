@@ -1,5 +1,6 @@
 package com.skyblockexp.ezauction.transaction;
 
+import com.skyblockexp.ezauction.storage.StorageException;
 import com.skyblockexp.ezauction.history.HistorySaveDispatcher;
 
 import com.skyblockexp.ezauction.EzAuctionPlugin;
@@ -51,6 +52,25 @@ public class AuctionTransactionHistory {
             entriesByPlayer.putAll(loaded);
         }
         historySaveDispatcher = new HistorySaveDispatcher(plugin, storage);
+    }
+
+    /**
+     * Writes all history synchronously and reads it back.
+     *
+     * @throws StorageException if it cannot be written or read, or entries are missing when read back
+     */
+    public void checkpoint() {
+        if (!storageReady) {
+            throw new StorageException("History storage is not available.");
+        }
+        storage.saveAll(entriesByPlayer);
+        Map<UUID, Deque<AuctionTransactionHistoryEntry>> stored = storage.loadAll();
+        entriesByPlayer.forEach((playerId, entries) -> {
+            Deque<AuctionTransactionHistoryEntry> saved = stored.get(playerId);
+            if (!entries.isEmpty() && (saved == null || saved.size() != entries.size())) {
+                throw new StorageException("The stored history does not match the one in memory.");
+            }
+        });
     }
 
     public void disable() {

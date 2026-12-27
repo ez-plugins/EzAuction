@@ -1,5 +1,7 @@
 package com.skyblockexp.ezauction.bootstrap;
 
+import com.skyblockexp.ezauction.storage.mysql.MysqlAuctionListingStorage;
+import com.skyblockexp.ezauction.config.AuctionStorageConfiguration;
 import com.skyblockexp.ezauction.EzAuctionPlugin;
 import com.skyblockexp.ezauction.bootstrap.component.CompatibilityAndStorageComponent;
 import com.skyblockexp.ezauction.bootstrap.component.EconomySetupComponent;
@@ -308,7 +310,9 @@ public final class PluginRegistry {
      * sales tax are applied there.</p>
      *
      * @return {@code true} if everything was reloaded, {@code false} if only restrictions and sales tax were
-     * @throws IllegalStateException if a file is not valid YAML (nothing changes) or the restart failed
+     * @throws IllegalStateException if a file is not valid YAML, the storage settings changed, or the data
+     *         cannot be saved and read back (nothing changes); or if the restart itself failed, which disables
+     *         the plugin
      */
     public boolean reload() {
         requireValidYaml();
@@ -320,6 +324,7 @@ public final class PluginRegistry {
             }
             return false;
         }
+        requireSafeToDropData(loaded);
         // Close menus while their listeners are still registered, so held items are handed back.
         closePluginMenus();
         HandlerList.unregisterAll(plugin);
@@ -329,10 +334,42 @@ public final class PluginRegistry {
         plugin.ensureDefaultConfig();
         OrdersOnlyConfig.load(plugin);
         load();
-        if (!enableAll()) {
-            throw new IllegalStateException("the plugin could not restart, check the console");
+        if (!enableAll() || !storageMatches(configuration)) {
+            // Half-started components must not keep serving commands.
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            throw new IllegalStateException("the plugin could not restart and was disabled, check the console");
         }
         return true;
+    }
+
+    /** Everything that is only in memory must be provably in storage before the plugin is torn down. */
+    private void requireSafeToDropData(AuctionConfiguration loaded) {
+        if (serviceResult == null) {
+            return;
+        }
+        if (!loaded.storageConfiguration().equals(configuration.storageConfiguration())) {
+            throw new IllegalStateException("storage settings changed; restart the server to apply them");
+        }
+        if (!storageMatches(configuration)) {
+            throw new IllegalStateException("MySQL is configured but YAML files are in use; restart the server");
+        }
+        try {
+            serviceResult.checkpoint.run();
+            if (market != null) {
+                market.checkpoint();
+            }
+        } catch (RuntimeException ex) {
+            plugin.getLogger().log(java.util.logging.Level.SEVERE, "Reload cancelled: could not save data.", ex);
+            throw new IllegalStateException("data could not be saved and read back, so nothing was reloaded ("
+                    + ex.getMessage() + ")", ex);
+        }
+    }
+
+    /** False when MySQL is configured but the storage factory fell back to YAML. */
+    private boolean storageMatches(AuctionConfiguration current) {
+        return current.storageConfiguration().type() != AuctionStorageConfiguration.StorageType.MYSQL
+                || current.storageConfiguration().mysql() == null
+                || storageResult != null && storageResult.listingStorage instanceof MysqlAuctionListingStorage;
     }
 
     /** Throws before anything is torn down when a configuration file cannot be parsed. */

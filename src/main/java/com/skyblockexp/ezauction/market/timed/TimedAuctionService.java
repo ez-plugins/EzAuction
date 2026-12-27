@@ -378,6 +378,10 @@ public final class TimedAuctionService {
         }
     }
 
+    public YamlDataFile dataFile() {
+        return file;
+    }
+
     public void save() {
         if (file == null) {
             return;

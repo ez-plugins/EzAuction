@@ -45,6 +45,8 @@ public class ServiceSetupComponent {
         public Runnable persistReturns = () -> { };
         /** Writes everything still queued and stops the persistence thread. */
         public Runnable flushPersistence = () -> { };
+        /** Saves and re-reads all data, throwing if that fails; run before the data is dropped from memory. */
+        public Runnable checkpoint = () -> { };
         public ServiceSetupResult(
             AuctionTransactionService transactionService,
             AuctionTransactionHistory transactionHistory,
@@ -186,6 +188,11 @@ public class ServiceSetupComponent {
                 ezCountdownIntegration, liveBidSessionRegistry, preferencesManager);
         result.persistReturns = () -> persistenceManager.saveReturns(pendingReturns);
         result.flushPersistence = persistenceManager::shutdown;
+        result.checkpoint = () -> {
+            persistenceManager.checkpoint(new java.util.ArrayList<>(listings.values()),
+                    new java.util.ArrayList<>(orders.values()), pendingReturns);
+            transactionHistory.checkpoint();
+        };
         return result;
     }
 }

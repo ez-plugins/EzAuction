@@ -6,6 +6,7 @@ import com.skyblockexp.ezauction.transaction.AuctionTransactionService;
 import com.skyblockexp.ezauction.compat.HologramDisplay;
 import com.skyblockexp.ezauction.compat.HologramPlatform;
 import com.skyblockexp.ezauction.config.AuctionHologramConfiguration;
+import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -216,12 +217,26 @@ public final class AuctionHologramManager {
     private void attachExistingDisplays() {
         for (World world : plugin.getServer().getWorlds()) {
             for (HologramDisplay display : hologramPlatform.findDisplays(world)) {
-                AuctionHologramType type = readType(display);
-                if (type != null) {
-                    hologramPlatform.configureBase(display);
-                    registerDisplay(display, type);
-                }
+                attach(display);
             }
+        }
+    }
+
+    /** Tracks and refreshes holograms among entities that have just been loaded with their chunk. */
+    public void attach(Collection<? extends Entity> entities) {
+        for (Entity entity : entities) {
+            HologramDisplay display = hologramPlatform.wrap(entity);
+            if (display != null) {
+                attach(display);
+            }
+        }
+    }
+
+    private void attach(HologramDisplay display) {
+        AuctionHologramType type = readType(display);
+        if (type != null) {
+            registerDisplay(display, type);
+            updateDisplay(display, type);
         }
     }
 
@@ -271,7 +286,10 @@ public final class AuctionHologramManager {
         if (display == null || type == null) {
             return;
         }
-        net.kyori.adventure.text.Component text = type.render(auctionManager, transactionService);
+        // Listings cannot be bought in orders-only mode, so their displays are blanked (not removed).
+        net.kyori.adventure.text.Component text = OrdersOnlyConfig.isOrdersOnlyMode() && type.showsListings()
+                ? net.kyori.adventure.text.Component.empty()
+                : type.render(auctionManager, transactionService);
         if (text != null) {
             display.setText(text);
         }

@@ -1,5 +1,6 @@
 package com.skyblockexp.ezauction.storage.mysql;
 
+import com.skyblockexp.ezauction.storage.StorageException;
 import com.skyblockexp.ezauction.model.AuctionListing;
 import com.skyblockexp.ezauction.model.AuctionOrder;
 import com.skyblockexp.ezauction.EzAuctionPlugin;
@@ -139,8 +140,7 @@ public class MysqlAuctionListingStorage implements AuctionStorage, DistributedAu
                 listings.put(id, new AuctionListing(id, sellerId, price, expiry, item, deposit, parseUuid(resultSet.getString("team_uuid"))));
             }
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    "Failed to load " + EzAuctionPlugin.DISPLAY_NAME + " listings from MySQL.", ex);
+            throw new StorageException("Failed to load " + EzAuctionPlugin.DISPLAY_NAME + " listings from MySQL.", ex);
         }
 
         String ordersQuery = "SELECT id, buyer_uuid, price, reserved, expiry, item FROM `" + ordersTable + "`";
@@ -169,8 +169,7 @@ public class MysqlAuctionListingStorage implements AuctionStorage, DistributedAu
                 orders.put(id, new AuctionOrder(id, buyerId, price, expiry, item, reserved));
             }
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    "Failed to load " + EzAuctionPlugin.DISPLAY_NAME + " orders from MySQL.", ex);
+            throw new StorageException("Failed to load " + EzAuctionPlugin.DISPLAY_NAME + " orders from MySQL.", ex);
         }
 
         String returnsQuery = "SELECT player_uuid, slot, item FROM `" + returnsTable + "` ORDER BY player_uuid, slot";
@@ -189,8 +188,7 @@ public class MysqlAuctionListingStorage implements AuctionStorage, DistributedAu
                 returns.computeIfAbsent(playerId, key -> new ArrayList<>()).add(item);
             }
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    "Failed to load " + EzAuctionPlugin.DISPLAY_NAME + " returns from MySQL.", ex);
+            throw new StorageException("Failed to load " + EzAuctionPlugin.DISPLAY_NAME + " returns from MySQL.", ex);
         }
 
         return new AuctionStorageSnapshot(listings, orders, returns);
@@ -229,8 +227,7 @@ public class MysqlAuctionListingStorage implements AuctionStorage, DistributedAu
             }
             connection.commit();
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    "Failed to save " + EzAuctionPlugin.DISPLAY_NAME + " orders to MySQL.", ex);
+            throw new StorageException("Failed to save " + EzAuctionPlugin.DISPLAY_NAME + " orders to MySQL.", ex);
         }
     }
 
@@ -263,8 +260,7 @@ public class MysqlAuctionListingStorage implements AuctionStorage, DistributedAu
             statement.setString(7, listing.teamId() != null ? listing.teamId().toString() : null);
             statement.executeUpdate();
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    String.format("Failed to persist %s listing %s to MySQL.",
+            throw new StorageException(String.format("Failed to persist %s listing %s to MySQL.",
                             EzAuctionPlugin.DISPLAY_NAME, listing.id()),
                     ex);
         }
@@ -336,8 +332,7 @@ public class MysqlAuctionListingStorage implements AuctionStorage, DistributedAu
             }
             connection.commit();
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    "Failed to save " + EzAuctionPlugin.DISPLAY_NAME + " returns to MySQL.", ex);
+            throw new StorageException("Failed to save " + EzAuctionPlugin.DISPLAY_NAME + " returns to MySQL.", ex);
         }
     }
 
@@ -356,10 +351,11 @@ public class MysqlAuctionListingStorage implements AuctionStorage, DistributedAu
             int affected = statement.executeUpdate();
             return returnResult ? affected > 0 : true;
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    String.format("Failed to delete %s listing %s from MySQL.",
-                            EzAuctionPlugin.DISPLAY_NAME, listingId),
-                    ex);
+            if (!returnResult) {
+                throw new StorageException("Failed to delete listing " + listingId + " from MySQL.", ex);
+            }
+            // A claim that cannot be made is simply refused.
+            logger.log(Level.SEVERE, "Failed to claim listing " + listingId + " in MySQL.", ex);
             return false;
         }
     }

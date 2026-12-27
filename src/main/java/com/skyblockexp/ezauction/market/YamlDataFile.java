@@ -22,6 +22,17 @@ public final class YamlDataFile {
         return file.isFile() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
     }
 
+    private volatile boolean failed;
+
+    /** Whether the latest save did not reach the disk. */
+    public boolean saveFailed() {
+        return failed;
+    }
+
+    public String name() {
+        return file.getName();
+    }
+
     public synchronized void save(YamlConfiguration yaml) {
         try {
             File parent = file.getParentFile();
@@ -32,7 +43,9 @@ public final class YamlDataFile {
             yaml.save(tmp);
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING,
                     StandardCopyOption.ATOMIC_MOVE);
+            failed = false;
         } catch (IOException | RuntimeException ex) {
+            failed = true;
             logger.warning("[Market] Failed to save " + file.getName() + ": " + ex.getMessage());
         }
     }

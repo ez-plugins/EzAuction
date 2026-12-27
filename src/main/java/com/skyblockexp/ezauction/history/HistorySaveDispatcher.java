@@ -79,6 +79,7 @@ public final class HistorySaveDispatcher implements AutoCloseable {
     }
 
     private void drainQueue() {
+        boolean failed = false;
         try {
             int processed = 0;
             UUID playerId;
@@ -97,6 +98,8 @@ public final class HistorySaveDispatcher implements AutoCloseable {
                     if (enqueued.add(playerId)) {
                         queue.offer(playerId);
                     }
+                    // Retried with the next change or at shutdown, not immediately.
+                    failed = true;
                     break;
                 }
                 processed++;
@@ -106,7 +109,7 @@ public final class HistorySaveDispatcher implements AutoCloseable {
             }
         } finally {
             draining.set(false);
-            if (!closed.get() && !queue.isEmpty()) {
+            if (!failed && !closed.get() && !queue.isEmpty()) {
                 triggerDrain();
             }
         }
