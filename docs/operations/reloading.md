@@ -6,43 +6,17 @@ parent: Operations
 
 # Reloading
 
-Most EzAuction configuration can be reloaded at runtime without restarting the server.
+`/auction reload` (permission `ezauction.admin.reload`) re-reads every configuration file and applies it without a server restart: `auction.yml`, `auction-storage.yml`, `orders-only.yml`, `auction-values.yml`, `discord.yml` and the message and menu files.
 
-## Command
+What happens during a reload:
 
-```
-/auction reload
-```
+- Open EzAuction menus are closed.
+- Running live auctions are cancelled and their bids refunded. The items stay listed.
+- Stored data is written out and loaded again. Listings, orders, returns, history and timed auctions are kept.
 
-Requires `ezauction.admin.reload` (default: op).
+If a file is not valid YAML, nothing changes and the message names the file.
 
-## What is reloaded
-
-| File | Reloaded? | Notes |
-|------|-----------|-------|
-| `auction.yml` | ✅ | All core settings including language, limits, durations |
-| `auction-storage.yml` | ❌ | Requires full server restart |
-| `auction-values.yml` | ✅ | Item value overrides |
-| `discord.yml` | ✅ via `/auctiondiscord reload` | Use the dedicated command |
-| `orders-only.yml` | ✅ | Mode toggle applied immediately |
-| `messages/*.yml` | ✅ | All language files |
-
-{: .warning }
-> **Storage backend changes** (`auction-storage.yml`) require a full server restart. Reload does not reconnect or migrate the database.
-
-## Discord config reload
-
-To reload only the Discord integration without touching other config:
-
-```
-/auctiondiscord reload
-```
-
-## When to restart instead
-
-- Changing the storage backend (YAML ↔ MySQL)
-- Adding or removing soft-dependency plugins (TeamsAPI, DiscordSRV)
-- Installing a new version of EzAuction
+On Folia a reload only applies `restrictions`, `sales-tax` and their messages. Restart the server for other changes.
 
 ## Related
 

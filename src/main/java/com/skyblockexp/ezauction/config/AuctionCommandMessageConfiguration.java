@@ -95,7 +95,8 @@ public final class AuctionCommandMessageConfiguration {
             String invalidDuration,
             String unknownCounterpart,
             String unknownItem,
-            String unknownMaterial) {
+            String unknownMaterial,
+            String ordersOnly) {
 
         private static final String DEFAULT_CONSOLE_ONLY = "&cOnly players can use the auction house.";
         private static final String DEFAULT_AUCTION_NO_PERMISSION = "&cYou do not have permission to use the auction house.";
@@ -104,6 +105,9 @@ public final class AuctionCommandMessageConfiguration {
         private static final String DEFAULT_UNKNOWN_ITEM = "Unknown item";
         private static final String DEFAULT_UNKNOWN_MATERIAL = "Unknown";
 
+        private static final String DEFAULT_ORDERS_ONLY =
+                "&cOnly buy orders are available on this server. Use &6/orders&c or &6/order&c.";
+
         public GeneralMessages {
             consoleOnly = normalize(consoleOnly, DEFAULT_CONSOLE_ONLY);
             auctionNoPermission = normalize(auctionNoPermission, DEFAULT_AUCTION_NO_PERMISSION);
@@ -111,11 +115,13 @@ public final class AuctionCommandMessageConfiguration {
             unknownCounterpart = normalize(unknownCounterpart, DEFAULT_UNKNOWN_COUNTERPART);
             unknownItem = normalize(unknownItem, DEFAULT_UNKNOWN_ITEM);
             unknownMaterial = normalize(unknownMaterial, DEFAULT_UNKNOWN_MATERIAL);
+            ordersOnly = normalize(ordersOnly, DEFAULT_ORDERS_ONLY);
         }
 
         public static GeneralMessages defaults() {
             return new GeneralMessages(DEFAULT_CONSOLE_ONLY, DEFAULT_AUCTION_NO_PERMISSION, DEFAULT_INVALID_DURATION,
-                    DEFAULT_UNKNOWN_COUNTERPART, DEFAULT_UNKNOWN_ITEM, DEFAULT_UNKNOWN_MATERIAL);
+                    DEFAULT_UNKNOWN_COUNTERPART, DEFAULT_UNKNOWN_ITEM, DEFAULT_UNKNOWN_MATERIAL,
+                    DEFAULT_ORDERS_ONLY);
         }
 
         public static GeneralMessages from(ConfigurationSection section) {
@@ -128,7 +134,8 @@ public final class AuctionCommandMessageConfiguration {
                     section.getString("invalid-duration"),
                     section.getString("unknown-counterpart"),
                     section.getString("unknown-item"),
-                    section.getString("unknown-material"));
+                    section.getString("unknown-material"),
+                    section.getString("orders-only"));
         }
     }
 

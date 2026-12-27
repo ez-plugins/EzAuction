@@ -117,6 +117,13 @@ public class AuctionPersistenceManager {
         }
     }
 
+    /** Waits for queued writes and stops the persistence thread. */
+    public void shutdown() {
+        setStorageReady(false);
+        awaitPersistenceCompletion();
+        executor.shutdown();
+    }
+
     private void schedulePersistenceTask(Runnable task) {
         synchronized (persistenceLock) {
             persistenceChain = persistenceChain.thenRunAsync(() -> {

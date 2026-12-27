@@ -14,11 +14,11 @@ Live auctions are a real-time bidding experience. Items are presented one at a t
 /liveauction
 ```
 
-Or open via the **Live** button in the main auction browser. This opens the auction picker GUI when multiple live auctions are active, or auto-joins when only one is running.
+Or open via the **Live Auctions** button in the main auction browser (while you have items to claim, that slot shows **Pending Returns** instead). This opens the auction picker GUI when multiple live auctions are active, or auto-joins when only one is running.
 
 You can also join directly via `/bid select <id>`.
 
-Requires `ezauction.live`.
+Requires `ezauction.auction.live`.
 
 ## Creating a live listing
 
@@ -38,7 +38,9 @@ Requires `ezauction.auction.live.sell`.
 2. The item becomes active when it reaches the front of the queue.
 3. Players open `/liveauction` or `/bid select <id>` to join and view the current item.
 4. Bids are placed with `/bid <amount>`. Clickable bid suggestions appear in chat.
-5. At expiry the item goes to the highest bidder; unsold items are returned to the seller.
+5. At expiry the item goes to the highest bidder. An unsold item stays listed in the auction house.
+
+A live auction belongs to its auction-house listing: buying or cancelling the listing ends the live auction and refunds all bids. Every new listing joins the live queue while `queue-enabled` is on.
 
 ## Cancelling a live listing
 
@@ -56,7 +58,7 @@ Requires `ezauction.auction.live.sell`.
 /liveauction cancel <id>
 ```
 
-Force-cancels an *active* live auction (currently running, not just queued). All bidders are refunded and the item is returned to the seller.
+Force-cancels an *active* live auction (currently running, not just queued). All bidders are refunded and the listing stays on sale.
 
 Requires `ezauction.auction.live.admin`.
 
@@ -123,7 +125,7 @@ See the [auction.yml reference](../configuration/auction-yml.md) for full detail
 
 | Permission | Default | Description |
 |-----------|---------|-------------|
-| `ezauction.live` | true | Use `/liveauction` |
+| `ezauction.auction.live` | true | Use `/liveauction` |
 | `ezauction.auction.live.sell` | true | Queue items for live auction and cancel own entries |
 | `ezauction.auction.live.admin` | op | Force-cancel active live auctions |
 | `ezauction.bid` | true | Use `/bid` |

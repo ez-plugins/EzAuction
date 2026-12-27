@@ -37,7 +37,6 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.function.Consumer;
 
 /**
  * Handles live auction queueing, activation, bidding, and resolution.
@@ -65,8 +64,19 @@ public final class LiveAuctionService {
     private final Map<String, Scheduler.Task> endTasks = new ConcurrentHashMap<>();
     private final Map<String, List<Scheduler.Task>> reminderTasks = new ConcurrentHashMap<>();
 
-    /** Called with the listing ID when a live auction fully resolves (sold or unsold). */
-    private Consumer<String> onListingResolved;
+    /**
+     * The auction house listing that backs a live auction. While one is set, the listing owns the item:
+     * an unsold or cancelled live auction leaves it on sale instead of handing the item back.
+     */
+    public interface ListingStore {
+        /** Whether the listing is still on sale with the same stack it was queued with. */
+        boolean isListed(AuctionListing listing);
+
+        /** Removes a listing that was sold through a live auction. */
+        void sold(String listingId);
+    }
+
+    private ListingStore listingStore;
 
     private Scheduler.Task announcementTask;
     private boolean enabled = false;
@@ -118,11 +128,15 @@ public final class LiveAuctionService {
             announcementTask.cancel();
             announcementTask = null;
         }
-        // Clean up all active auctions silently on shutdown
+        // Clean up all active auctions on shutdown, giving bidders their escrow back
         for (LiveAuctionState state : List.copyOf(activeAuctions.values())) {
             cancelTasksForAuction(state.id());
             stopAllHandles(state);
             sessionRegistry.clearAuction(state);
+            refundAll(state);
+            if (listingStore == null) {
+                returnToSeller(state);
+            }
         }
         activeAuctions.clear();
         queue.clear();
@@ -202,40 +216,28 @@ public final class LiveAuctionService {
         if (state == null) {
             return AuctionOperationResult.failure(fmt(messages.notFound(), "id", auctionId));
         }
-        cancelTasksForAuction(auctionId);
-        stopAllHandles(state);
-        sessionRegistry.clearAuction(state);
-
-        // Refund all bidders
-        for (Map.Entry<UUID, Double> escrowEntry : state.escrowSnapshot().entrySet()) {
-            transactionService.refundOrderBuyer(escrowEntry.getKey(), escrowEntry.getValue());
+        // A listing that is still on sale keeps the item; otherwise it goes back to the seller.
+        if (listingStore == null) {
+            returnToSeller(state);
         }
-
-        // Return item to seller
-        ItemStack item = state.listing().item();
-        if (item != null) {
-            UUID sellerId = state.entry().sellerId();
-            Player sellerOnline = Bukkit.getPlayer(sellerId);
-            if (sellerOnline != null && sellerOnline.isOnline()) {
-                ItemStack give = item.clone();
-                Scheduler.runOwned(sellerOnline, () -> {
-                    Map<Integer, ItemStack> leftover = sellerOnline.getInventory().addItem(give.clone());
-                    for (ItemStack remainder : leftover.values()) {
-                        addToPendingReturns(sellerId, remainder);
-                    }
-                }, () -> addToPendingReturns(sellerId, give.clone()));
-            } else {
-                addToPendingReturns(sellerId, item.clone());
-            }
-        }
-
-        Bukkit.getPluginManager().callEvent(new LiveAuctionEndedEvent(state, null));
-        broadcastToAll(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(
-                fmt(messages.activeCancelled(), "item",
-                        LiveAuctionComponentBuilder.describeItem(state.listing().item()))));
+        cancelActive(state);
         return AuctionOperationResult.success(
                 fmt(messages.activeCancelled(), "item",
                         LiveAuctionComponentBuilder.describeItem(state.listing().item())));
+    }
+
+    /**
+     * Drops a listing from the live queue and any running auction, refunding its bidders. Call this when
+     * the listing is bought, cancelled or otherwise leaves the auction house; the item is not moved.
+     */
+    public void withdrawListing(String listingId) {
+        if (listingId == null) return;
+        queue.removeIf(e -> listingId.equals(e.listing().id()));
+        for (LiveAuctionState state : List.copyOf(activeAuctions.values())) {
+            if (listingId.equals(state.listing().id()) && activeAuctions.remove(state.id()) != null) {
+                cancelActive(state);
+            }
+        }
     }
 
     // ---- active auction queries ----
@@ -260,6 +262,11 @@ public final class LiveAuctionService {
     public AuctionOperationResult bid(Player player, String auctionId, double amount) {
         LiveAuctionState state = activeAuctions.get(auctionId);
         if (state == null || state.isExpired()) {
+            return AuctionOperationResult.failure(fmt(messages.notFound(), "id", auctionId));
+        }
+
+        if (!isBacked(state.listing())) {
+            withdrawListing(state.listing().id());
             return AuctionOperationResult.failure(fmt(messages.notFound(), "id", auctionId));
         }
 
@@ -378,19 +385,18 @@ public final class LiveAuctionService {
 
     public boolean isEnabled() { return enabled; }
 
-    /**
-     * Registers a callback that is invoked (on the main thread) with the listing ID whenever a
-     * live auction fully resolves - whether sold or returned unsold. Use this to remove the
-     * corresponding entry from the normal listing store and persist the change.
-     */
-    public void setListingResolutionCallback(Consumer<String> callback) {
-        this.onListingResolved = callback;
+    /** Connects live auctions to the auction house listings that back them. */
+    public void setListingStore(ListingStore store) {
+        this.listingStore = store;
     }
 
     // ---- private: queue and auction lifecycle ----
 
     private void announceNext() {
         LiveAuctionEntry entry = poll();
+        while (entry != null && !isBacked(entry.listing())) {
+            entry = poll();
+        }
         if (entry == null) return;
         startActiveAuction(entry);
     }
@@ -486,6 +492,12 @@ public final class LiveAuctionService {
         stopAllHandles(state);
         sessionRegistry.clearAuction(state);
 
+        if (!isBacked(state.listing())) {
+            // The listing was removed some other way (e.g. it expired): nothing left to sell.
+            cancelActive(state);
+            return;
+        }
+
         UUID winner = state.topBidder();
 
         if (winner != null) {
@@ -518,12 +530,15 @@ public final class LiveAuctionService {
                 transactionService.refundOrderBuyer(winner, winAmount);
                 // Return the item to the seller since the sale could not complete
                 ItemStack returnItem = state.listing().item();
-                if (returnItem != null) {
+                if (returnItem != null && listingStore == null) {
                     addToPendingReturns(state.entry().sellerId(), returnItem);
                 }
                 Component endMsg = LiveAuctionComponentBuilder.buildEndComponent(state, "", false, "");
                 broadcastToAll(endMsg);
             } else {
+                if (listingStore != null) {
+                    listingStore.sold(state.listing().id());
+                }
                 // Deliver item to winner
                 ItemStack wonItem = state.listing().item();
                 if (wonItem != null) {
@@ -556,36 +571,58 @@ public final class LiveAuctionService {
                 broadcastToAll(endMsg);
             }
         } else {
-            // No bids - return item to the seller
-            ItemStack item = state.listing().item();
-            if (item != null) {
-                UUID sellerId = state.entry().sellerId();
-                Player sellerOnline = Bukkit.getPlayer(sellerId);
-                if (sellerOnline != null && sellerOnline.isOnline()) {
-                    ItemStack give = item.clone();
-                    Scheduler.runOwned(sellerOnline, () -> {
-                        Map<Integer, ItemStack> leftover = sellerOnline.getInventory().addItem(give.clone());
-                        for (ItemStack remainder : leftover.values()) {
-                            addToPendingReturns(sellerId, remainder);
-                        }
-                    }, () -> addToPendingReturns(sellerId, give.clone()));
-                } else {
-                    addToPendingReturns(sellerId, item.clone());
-                }
+            // No bids - the listing stays on sale; without one the item goes back to the seller
+            if (listingStore == null) {
+                returnToSeller(state);
             }
             Component endMsg = LiveAuctionComponentBuilder.buildEndComponent(state, "", false, "");
             broadcastToAll(endMsg);
         }
 
         Bukkit.getPluginManager().callEvent(new LiveAuctionEndedEvent(state, winner));
-
-        // Notify the listing store so it can remove this listing and update its slot count
-        if (onListingResolved != null) {
-            onListingResolved.accept(state.listing().id());
-        }
     }
 
     // ---- private: helpers ----
+
+    private boolean isBacked(AuctionListing listing) {
+        return listingStore == null || listingStore.isListed(listing);
+    }
+
+    /** Refunds and announces an auction that has already been removed from the active set. */
+    private void cancelActive(LiveAuctionState state) {
+        cancelTasksForAuction(state.id());
+        stopAllHandles(state);
+        sessionRegistry.clearAuction(state);
+        refundAll(state);
+        Bukkit.getPluginManager().callEvent(new LiveAuctionEndedEvent(state, null));
+        broadcastToAll(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                .deserialize(fmt(messages.activeCancelled(), "item",
+                        LiveAuctionComponentBuilder.describeItem(state.listing().item()))));
+    }
+
+    private void refundAll(LiveAuctionState state) {
+        for (Map.Entry<UUID, Double> escrowEntry : state.escrowSnapshot().entrySet()) {
+            transactionService.refundOrderBuyer(escrowEntry.getKey(), escrowEntry.getValue());
+        }
+    }
+
+    private void returnToSeller(LiveAuctionState state) {
+        ItemStack item = state.listing().item();
+        if (item == null) return;
+        UUID sellerId = state.entry().sellerId();
+        Player sellerOnline = Bukkit.getPlayer(sellerId);
+        if (sellerOnline != null && sellerOnline.isOnline()) {
+            ItemStack give = item.clone();
+            Scheduler.runOwned(sellerOnline, () -> {
+                Map<Integer, ItemStack> leftover = sellerOnline.getInventory().addItem(give.clone());
+                for (ItemStack remainder : leftover.values()) {
+                    addToPendingReturns(sellerId, remainder);
+                }
+            }, () -> addToPendingReturns(sellerId, give.clone()));
+        } else {
+            addToPendingReturns(sellerId, item.clone());
+        }
+    }
 
     private void doJoin(Player player, LiveAuctionState state) {
         sessionRegistry.join(player.getUniqueId(), state);

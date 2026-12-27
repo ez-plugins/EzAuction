@@ -12,6 +12,7 @@ import com.skyblockexp.ezauction.transaction.AuctionTransactionType;
 import com.skyblockexp.ezauction.util.DateUtil;
 import com.skyblockexp.ezauction.config.AuctionListingRules;
 import com.skyblockexp.ezauction.config.AuctionCommandMessageConfiguration;
+import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import com.skyblockexp.ezauction.gui.menu.AuctionMenu;
 import com.skyblockexp.ezauction.gui.menu.AuctionOrderMenu;
 import com.skyblockexp.ezauction.gui.menu.AuctionSellMenu;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -48,6 +50,10 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
     private static final int HISTORY_DISPLAY_LIMIT = 10;
     private static final DateTimeFormatter HISTORY_DATE_FORMAT = DateTimeFormatter.ofPattern("MMM d, h:mm a")
             .withLocale(Locale.ENGLISH);
+
+    /** Subcommands that stay available in orders-only mode: placing and managing orders, never listings. */
+    private static final Set<String> ORDERS_ONLY_SUBCOMMANDS =
+            Set.of("order", "cancel", "claim", "history", "inspect");
 
     private final AuctionManager auctionManager;
     private final AuctionMenu auctionMenu;
@@ -89,11 +95,12 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
             }
             
             try {
-                // Reload configuration files
                 if (EzAuctionPlugin.getStaticRegistry() != null) {
-                    EzAuctionPlugin.getStaticRegistry().reloadConfiguration();
+                    boolean full = EzAuctionPlugin.getStaticRegistry().reload();
                     sendMessage(sender, ChatColor.GREEN + "EzAuction configuration reloaded successfully.");
-                    sendMessage(sender, ChatColor.YELLOW + "Note: Some settings may require a server restart to fully apply.");
+                    if (!full) {
+                        sendMessage(sender, ChatColor.YELLOW + "Note: Some settings may require a server restart to fully apply.");
+                    }
                 } else {
                     sendMessage(sender, ChatColor.RED + "Failed to reload: Plugin registry not initialized.");
                 }
@@ -113,6 +120,12 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
 
         if (!player.hasPermission("ezauction.auction")) {
             sendMessage(player, messages.general().auctionNoPermission());
+            return true;
+        }
+
+        if (OrdersOnlyConfig.isOrdersOnlyMode()
+                && (args.length == 0 || !ORDERS_ONLY_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH)))) {
+            sendMessage(player, messages.general().ordersOnly());
             return true;
         }
 
@@ -671,7 +684,15 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
             if (!auctionManager.liveAuctionsEnabled()) {
                 subcommands.add("live");
             }
+            if (OrdersOnlyConfig.isOrdersOnlyMode()) {
+                subcommands.retainAll(ORDERS_ONLY_SUBCOMMANDS);
+            }
             return filter(args[0], subcommands);
+        }
+
+        if (OrdersOnlyConfig.isOrdersOnlyMode() && args.length >= 2
+                && !ORDERS_ONLY_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
+            return Collections.emptyList();
         }
 
         AuctionSubcommand extension = args.length >= 2 ? extensions.get(args[0].toLowerCase(Locale.ENGLISH)) : null;

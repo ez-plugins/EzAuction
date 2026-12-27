@@ -30,8 +30,7 @@ public class AuctionClaimService {
                 com.skyblockexp.ezauction.compat.Scheduler.runOwned(seller, () -> {
                     Map<Integer, ItemStack> leftover = seller.getInventory().addItem(itemToReturn.clone());
                     if (leftover.isEmpty()) {
-                        seller.sendMessage("Your auction item has been returned to your inventory.");
-                        return;
+                        return; // the caller sends the localized cancel / expiry message
                     }
                     for (ItemStack remainder : leftover.values()) {
                         if (remainder == null || remainder.getType() == org.bukkit.Material.AIR || remainder.getAmount() <= 0) continue;

@@ -5,6 +5,7 @@ general:
   unknown-counterpart: "Unknown"
   unknown-item: "Unknown item"
   unknown-material: "Unknown"
+  orders-only: "&cOnly buy orders are available on this server. Use &6/orders&c or &6/order&c."
 sell:
   no-permission: "&cYou do not have permission to create auction listings."
   item-required: "&cYou must hold the item you want to list in your main hand."
@@ -162,7 +163,7 @@ backend:
     seller-sold: "&aYour auction for &b{item}&a sold for &6{price}&a."
     seller-deposit-refunded: "&aDeposit refunded: &6{amount}&a."
     seller-expired: "&eYour auction for &b{item}&e has expired."
-    seller-returned: "&aYour expired auction item &b{item}&a has been returned to your inventory."
+    seller-returned: "&aYour auction item &b{item}&a has been returned to your inventory."
     storage-reminder: "&eYour inventory is full. Some items were stored. Use &6{command}&e to retrieve them."
     buyer-fulfilled: "&aYour buy order for &b{item}&a has been fulfilled for &6{price}&a."
     buyer-items-stored: "&eYour inventory was full. &6{amount}&e item{item-suffix} stored. Use &6{command}&e to retrieve them."

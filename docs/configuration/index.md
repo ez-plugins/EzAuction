@@ -11,7 +11,7 @@ EzAuction configuration is split across focused YAML files, all located in `plug
 | File | Purpose |
 |------|---------|
 | [`auction.yml`](auction-yml.md) | Core settings: language, durations, limits, deposits, feature flags |
-| [`auction-storage.yml`](storage.md) | Storage backend (YAML or MySQL) and connection pool |
+| [`auction-storage.yml`](storage.md) | Storage backend (YAML or MySQL) |
 | [`auction-values.yml`](values.md) | Item value display and shop-price recommendation overrides |
 | [`discord.yml`](../integrations/discord.md) | Discord webhook URLs and event toggles |
 | [`orders-only.yml`](orders-only.md) | Restrict the plugin to buy-orders-only mode |
@@ -20,7 +20,7 @@ EzAuction configuration is split across focused YAML files, all located in `plug
 
 ## Reloading
 
-Use `/auction reload` to apply most changes at runtime. A full server restart is required when changing the **storage backend**.
+`/auction reload` applies all configuration files without a restart. See [Reloading](../operations/reloading.md).
 
 ## Messages and language
 

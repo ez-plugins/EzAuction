@@ -139,18 +139,7 @@ public final class InsightSubcommands {
                 player.sendMessage(msg().get("relist.missing-item", "item", WatchlistService.describe(item)));
                 return;
             }
-            // Take the items first, so a failed or repeated command can never create items from nothing.
-            Map<Integer, ItemStack> leftover = player.getInventory().removeItem(item.clone());
-            int notRemoved = leftover.values().stream().mapToInt(ItemStack::getAmount).sum();
-            if (notRemoved > 0) {
-                ItemStack removed = item.clone();
-                removed.setAmount(item.getAmount() - notRemoved);
-                if (removed.getAmount() > 0) {
-                    player.getInventory().addItem(removed);
-                }
-                player.sendMessage(msg().get("relist.missing-item", "item", WatchlistService.describe(item)));
-                return;
-            }
+            // createListing checks for the items and takes them itself, so they must still be in the inventory.
             AuctionOperationResult result;
             try {
                 result = auctionManager.createListing(player, item.clone(), entry.price(),
@@ -159,8 +148,6 @@ public final class InsightSubcommands {
                 result = AuctionOperationResult.failure(String.valueOf(ex.getMessage()));
             }
             if (!result.success()) {
-                Map<Integer, ItemStack> back = player.getInventory().addItem(item.clone());
-                back.values().forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
                 player.sendMessage(msg().get("relist.failed", "reason", String.valueOf(result.message())));
                 return;
             }

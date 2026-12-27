@@ -128,9 +128,9 @@ class TimedAuctionServiceTest {
 
     @Test
     void lateBidExtendsTheAuction() {
-        // An auction that ends in 5 seconds, inside the default 30s anti-snipe window.
+        // Ends in 25 seconds: inside the default 30s anti-snipe window, with slack for slow machines.
         TimedAuction shortFuse = new TimedAuction("short", seller.getUniqueId(), "seller",
-                new ItemStack(Material.GOLD_INGOT), 10, System.currentTimeMillis() + 5_000L);
+                new ItemStack(Material.GOLD_INGOT), 10, System.currentTimeMillis() + 25_000L);
         injectAuction(shortFuse);
         long end = shortFuse.endMillis();
         assertTrue(service.bid(bidder, "short", 10).success());

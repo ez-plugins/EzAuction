@@ -1,5 +1,5 @@
 ---
-title: Discord (DiscordSRV)
+title: Discord
 nav_order: 1
 parent: Integrations
 ---
@@ -87,6 +87,35 @@ Requires `ezauction.discord`.
 | `role set name <name>` | Set `required-role-name` |
 | `role clear` | Clear role ID and name |
 | `role require <true\|false>` | Toggle `role-required` |
+
+## Webhook (no DiscordSRV needed)
+
+1. In Discord: **Edit Channel**, **Integrations**, **Webhooks**, **New Webhook**, **Copy Webhook URL**.
+2. Run `/auctiondiscord webhook set url <url>`.
+3. Run `/auctiondiscord webhook test`.
+
+The URL must start with `https://discord.com/api/webhooks/`. Treat it like a password.
+
+```yaml
+webhook:
+  enabled: true
+  url: "https://discord.com/api/webhooks/ID/TOKEN"
+  username: "EzAuction"
+  avatar-url: null
+  use-embeds: true
+  events:
+    auction_start: true
+    auction_end: true
+    auction_bid: true
+    auction_cancel: true
+  embed-colors:        # decimal colour values
+    auction_start: 5763719
+    auction_end: 3447003
+    auction_bid: 16776960
+    auction_cancel: 15158332
+```
+
+Manage it with `/auctiondiscord webhook status|enable|disable|test`. Messages are sent in the background; failures are logged and never interrupt the game.
 
 ## Finding channel and role IDs
 

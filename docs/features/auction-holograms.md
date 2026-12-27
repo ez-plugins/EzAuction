@@ -12,13 +12,7 @@ Requires **Minecraft 1.19+** (TextDisplay entities) and a server running **Paper
 
 ## Enabling
 
-Holograms are off by default. In `auction.yml`:
-
-```yaml
-holograms-enabled: true
-```
-
-Then under the top-level `holograms:` block:
+Holograms are on by default. Configure them under `holograms:` in `auction.yml`:
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|

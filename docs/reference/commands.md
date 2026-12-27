@@ -12,9 +12,12 @@ The main auction house command.
 
 | Sub-command | Usage | Permission | Description |
 |-------------|-------|-----------|-------------|
-| *(none)* | `/auction` | `ezauction.use` | Open the auction browser GUI |
-| `sell <price>` | `/auction sell 100` | `ezauction.sell` | List the held item for sale |
-| `cancel` | `/auction cancel` | `ezauction.cancel` | Cancel your active listing |
+| *(none)* | `/auction` | `ezauction.auction` | Open the auction browser GUI |
+| `sell <price>` | `/auction sell 100` | `ezauction.auction.sell` | List the held item for sale |
+| `cancel [id]` | `/auction cancel` | `ezauction.auction` | List your listings and orders, or cancel one |
+| `order <price> <amount> [duration]` | `/auction order 100 16` | `ezauction.auction.order` | Create a buy order for the held item |
+| `claim` | `/auction claim` | `ezauction.auction` | Collect returned items |
+| `search <word>` | `/auction search diamond` | `ezauction.auction.search` | Open the browser filtered |
 | `history [player]` | `/auction history` | `ezauction.auction.history` | View your transaction history |
 | `history <player>` | `/auction history Steve` | `ezauction.auction.history.others` | View another player's history |
 | `team` | `/auction team` | `ezauction.auction.team` | Browse your team's listings |
@@ -28,7 +31,7 @@ The main auction house command.
 | `inspect <player> [page]` | `/auction inspect Steve` | `ezauction.admin.inspect` | Staff: a player's history and active listing count |
 | `gift <player> [amount]` | `/auction gift Steve` | `ezauction.auction.gift` | Give the held item to an online player (confirm with `/auction gift confirm`) |
 | `feature [number]` | `/auction feature 1` | `ezauction.auction.feature` | Pay to pin one of your listings to the top of the browser |
-| `reload` | `/auction reload` | `ezauction.admin.reload` | Reload all plugin configuration |
+| `reload` | `/auction reload` | `ezauction.admin.reload` | Reload all configuration files ([details](../operations/reloading.md)) |
 
 ---
 
@@ -58,7 +61,7 @@ Browse live auctions, sell items into the queue, and manage your entries.
 
 | Sub-command | Usage | Permission | Description |
 |-------------|-------|-----------|-------------|
-| *(none)* | `/liveauction` | `ezauction.live` | Open the live auction viewer |
+| *(none)* | `/liveauction` | `ezauction.auction.live` | Open the live auction viewer |
 | `sell` | `/liveauction sell` | `ezauction.auction.live.sell` | Open the sell menu to queue an item for the live auction |
 | `cancel` | `/liveauction cancel` | `ezauction.auction.live.sell` | Remove your own item from the live queue |
 | `cancel <id>` | `/liveauction cancel <id>` | `ezauction.auction.live.admin` | Force-cancel an active live auction by ID |

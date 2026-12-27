@@ -4,47 +4,30 @@ nav_order: 2
 parent: Configuration
 ---
 
-# auction-storage.yml
+# Storage (`auction-storage.yml`)
 
-Controls the storage backend that persists auction listings, orders, and transaction history.
-
-## Backend selection
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `backend` | string | `yaml` | Storage engine: `yaml` (file-based) or `mysql`. |
-
-{: .note }
-Changing the backend requires a full server restart. Data is **not** migrated automatically between backends.
-
-## YAML backend
-
-No additional configuration is needed. Data is stored in `plugins/EzAuction/data/`.
-
-## MySQL backend
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `mysql.host` | string | `localhost` | Database hostname. |
-| `mysql.port` | integer | `3306` | Database port. |
-| `mysql.database` | string | `ezauction` | Database/schema name. |
-| `mysql.user` | string | `root` | Database username. |
-| `mysql.password` | string | `changeme` | Database password. |
-| `mysql.pool-size` | integer | `10` | HikariCP connection pool size. |
-
-## Example: MySQL
+YAML storage is the default and needs no setup. To use MySQL:
 
 ```yaml
-backend: mysql
+type: mysql            # yaml or mysql
 mysql:
-  host: db.example.com
+  host: localhost
   port: 3306
   database: ezauction
-  user: ezauction_user
-  password: s3cr3t
-  pool-size: 10
+  username: ezauction
+  password: strongpassword
+  table-prefix: ezauction_
 ```
 
-## Security note
+If the database cannot be reached at startup, EzAuction logs the error and uses YAML storage.
 
-Never commit `auction-storage.yml` with real credentials to version control. Use environment variable substitution or a secrets manager for production deployments.
+{: .warning }
+> **Do not share one database between several servers.** Each server loads the data at startup and overwrites buy orders and pending returns with its own copy.
+
+The `use-ssl` and `pool` settings are accepted but not applied yet. Each operation opens its own connection with the MySQL driver's default SSL behaviour.
+
+Switching backends does not move existing data. Restart the server after changing this file.
+
+## Related
+
+- [Configure MySQL](../guides/configure-mysql.md)

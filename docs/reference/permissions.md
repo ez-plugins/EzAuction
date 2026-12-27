@@ -6,84 +6,42 @@ parent: Reference
 
 # Permissions
 
-## Permission nodes
+| Permission | Description | Default |
+|-----------|-------------|---------|
+| `ezauction.auction` | Allows players to access the /auction command. | true |
+| `ezauction.auction.buy` | Allows players to purchase listings from the auction house. | true |
+| `ezauction.auction.sell` | Allows players to create auction listings. | true |
+| `ezauction.auction.order` | Allows players to create auction buy orders. | true |
+| `ezauction.auction.fulfill` | Allows players to fulfill buy orders. | true |
+| `ezauction.auction.history` | Allows players to review their auction transaction history. | true |
+| `ezauction.auction.history.others` | Allows players to view other players' auction history via the GUI. | op |
+| `ezauction.auction.live` | Allows players to view the live auction queue. | true |
+| `ezauction.auction.team` | Allows players to browse team-scoped auction listings. | true |
+| `ezauction.auction.team.sell` | Allows players to create team-scoped auction listings. | true |
+| `ezauction.hologram` | Allows administrators to place and remove EzAuction holograms. | op |
+| `ezauction.auction.live.sell` | Allows players to open the live auction sell menu. | true |
+| `ezauction.bid` | Allows players to use the /bid command to interact with live auctions. | true |
+| `ezauction.auction.live.notify` | Allows players to configure their live auction notification preferences. | true |
+| `ezauction.auction.live.admin` | Allows force-cancelling active live auctions. | op |
+| `ezauction.bypass.blacklist` | Allows listing and ordering items on the auction blacklist. | op |
+| `ezauction.bypass.pricelimits` | Allows ignoring the configured auction price limits. | op |
+| `ezauction.tax.exempt` | Exempts the player from auction sales tax. | false |
+| `ezauction.auction.watch` | Allows players to use the auction watchlist. | true |
+| `ezauction.auction.timed` | Allows players to browse and bid on timed auctions. | true |
+| `ezauction.auction.timed.sell` | Allows players to start timed auctions. | true |
+| `ezauction.auction.relist` | Allows relisting expired listings. | true |
+| `ezauction.auction.seller` | Allows viewing the active listings of a seller. | true |
+| `ezauction.auction.top` | Allows viewing the seller leaderboard. | true |
+| `ezauction.admin.inspect` | Allows viewing the auction history of other players. | op |
+| `ezauction.auction.gift` | Allows gifting items to other players. | true |
+| `ezauction.auction.feature` | Allows paying to feature a listing. | true |
+| `ezauction.auction.timed.admin` | Allows cancelling any timed auction (bids are refunded). | op |
+| `ezauction.auction.search` | Use `/auction search`. | op |
+| `ezauction.discord` | Manage Discord integration with `/auctiondiscord`. | op |
+| `ezauction.admin.reload` | Use `/auction reload`. | op |
 
-| Permission | Default | Description |
-|-----------|---------|-------------|
-| `ezauction.use` | true | Open the auction browser GUI and use basic commands |
-| `ezauction.sell` | true | List items for sale in the auction house |
-| `ezauction.cancel` | true | Cancel own active listings |
-| `ezauction.hologram` | true | Use auction hologram commands |
-| `ezauction.live` | true | Use live auction features and commands |
-| `ezauction.bid` | true | Use `/bid` - place bids, join/leave sessions, toggle mute-chat |
-| `ezauction.auction.live.notify` | true | Toggle and configure countdown notifications via `/bid notify` |
-| `ezauction.auction.live.sell` | true | Sell items into the live auction queue via `/liveauction sell` or the GUI button |
-| `ezauction.auction.live.admin` | op | Force-cancel active live auctions via `/liveauction cancel <id>` |
-| `ezauction.auction.order` | true | Open buy-orders menu and browser |
-| `ezauction.auction.history` | true | View own transaction history |
-| `ezauction.auction.history.others` | op | View another player's transaction history |
-| `ezauction.auction.team` | true | Browse team-scoped auction listings |
-| `ezauction.auction.team.sell` | true | Create team-scoped listings |
-| `ezauction.discord` | op | Manage Discord integration via `/auctiondiscord` |
-| `ezauction.bypass.limit` | op | Exceed the configured max-listings-per-player cap |
-| `ezauction.bypass.fee` | op | Create listings without paying the listing fee |
-| `ezauction.bypass.duration` | op | Set listing durations beyond the configured maximum |
-| `ezauction.bypass.blacklist` | op | List or order items on the configured blacklist |
-| `ezauction.bypass.pricelimits` | op | Ignore the configured price limits |
-| `ezauction.tax.exempt` | false | Exempt from sales tax |
-| `ezauction.admin.reload` | op | Reload plugin configuration via `/auction reload` |
-| `ezauction.admin.*` | op | Wildcard - all admin permissions |
-
-### Market features
-
-| Permission | Default | Description |
-|-----------|---------|-------------|
-| `ezauction.auction.watch` | true | Use `/auction watch` and the watch toggle |
-| `ezauction.auction.timed` | true | Browse and bid on timed auctions (`/auction timed`) |
-| `ezauction.auction.timed.sell` | true | Start timed auctions |
-| `ezauction.auction.timed.admin` | op | Cancel any timed auction |
-| `ezauction.auction.relist` | true | Use `/auction relist` |
-| `ezauction.auction.seller` | true | Use `/auction seller` |
-| `ezauction.auction.top` | true | Use `/auction top` |
-| `ezauction.auction.gift` | true | Use `/auction gift` |
-| `ezauction.auction.feature` | true | Use `/auction feature` |
-| `ezauction.admin.inspect` | op | Use `/auction inspect` (other players' history) |
-
-## Permission groups (example)
-
-### Default players
-
-```
-ezauction.use
-ezauction.sell
-ezauction.cancel
-ezauction.live
-ezauction.bid
-ezauction.auction.live.notify
-ezauction.auction.order
-ezauction.auction.history
-ezauction.auction.team
-ezauction.auction.team.sell
-```
-
-### VIP players
-
-```
-# Everything above, plus:
-ezauction.bypass.limit
-ezauction.bypass.blacklist
-ezauction.bypass.pricelimits
-ezauction.tax.exempt
-```
-
-### Staff / admins
-
-```
-ezauction.admin.*
-ezauction.discord
-```
+Permissions that are not declared in `plugin.yml` default to operators only.
 
 ## Related
 
-- [Commands](commands.md) - command-level permission requirements
-- [Team Auctions](../features/team-auctions.md) - team permission details
+- [Commands](commands.md)

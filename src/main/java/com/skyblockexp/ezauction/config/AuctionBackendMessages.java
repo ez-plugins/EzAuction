@@ -559,7 +559,7 @@ public final class AuctionBackendMessages {
         private static final String DEFAULT_SELLER_DEPOSIT_REFUNDED = "&aDeposit refunded: &6{amount}&a.";
         private static final String DEFAULT_SELLER_EXPIRED = "&eYour auction for &b{item}&e has expired.";
         private static final String DEFAULT_SELLER_RETURNED =
-                "&aYour expired auction item &b{item}&a has been returned to your inventory.";
+                "&aYour auction item &b{item}&a has been returned to your inventory.";
         private static final String DEFAULT_STORAGE_REMINDER =
                 "&eYour inventory is full. Some items were stored. Use &6{command}&e to retrieve them.";
         private static final String DEFAULT_BUYER_FULFILLED =

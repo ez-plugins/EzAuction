@@ -5,6 +5,7 @@ general:
   unknown-counterpart: "未知"
   unknown-item: "未知物品"
   unknown-material: "未知"
+  orders-only: "&c本服务器仅开放收购订单。请使用 &6/orders&c 或 &6/order&c。"
 sell:
   no-permission: "&c你没有权限创建拍卖列表。"
   item-required: "&c你必须将想要上架的物品拿在主手中。"
@@ -162,7 +163,7 @@ backend:
     seller-sold: "&a你的拍卖物品 &b{item}&a 已以 &6{price}&a 售出。"
     seller-deposit-refunded: "&a押金已退还：&6{amount}&a。"
     seller-expired: "&e你的拍卖物品 &b{item}&e 已过期。"
-    seller-returned: "&a你已过期的拍卖物品 &b{item}&a 已退回到你的背包。"
+    seller-returned: "&a你的拍卖物品 &b{item}&a 已退回到你的背包。"
     storage-reminder: "&e你的背包已满。有些物品被存储起来了。使用 &6{command}&e 领取它们。"
     buyer-fulfilled: "&a你的求购订单 &b{item}&a 已以 &6{price}&a 完成。"
     buyer-items-stored: "&e你的背包已满。已存储 &6{amount}&e 个物品{item-suffix}。使用 &6{command}&e 领取它们。"

@@ -5,6 +5,7 @@ general:
   unknown-counterpart: "Desconocido"
   unknown-item: "Artículo desconocido"
   unknown-material: "Material desconocido"
+  orders-only: "&cEn este servidor solo están disponibles las órdenes de compra. Usa &6/orders&c o &6/order&c."
 sell:
   no-permission: "&cNo tienes permiso para crear listados de subasta."
   item-required: "&cDebes tener en la mano principal el artículo que quieres listar."
@@ -162,7 +163,7 @@ backend:
     seller-sold: "&aTu subasta de &b{item}&a se vendió por &6{price}&a."
     seller-deposit-refunded: "&aDepósito reembolsado: &6{amount}&a."
     seller-expired: "&eTu subasta de &b{item}&e ha expirado."
-    seller-returned: "&aTu artículo de subasta vencido &b{item}&a ha sido devuelto a tu inventario."
+    seller-returned: "&aTu artículo de subasta &b{item}&a ha sido devuelto a tu inventario."
     storage-reminder: "&eTu inventario está lleno. Algunos objetos fueron almacenados. Usa &6{command}&e para recuperarlos."
     buyer-fulfilled: "&aTu orden de compra de &b{item}&a se completó por &6{price}&a."
     buyer-items-stored: "&eTu inventario estaba lleno. Se almacenaron &6{amount}&e objeto{item-suffix}. Usa &6{command}&e para recuperarlos."

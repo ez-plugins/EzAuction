@@ -124,8 +124,6 @@ public class AuctionOrderService {
             LOGGER.fine("[EzAuction][DEBUG] Order added: id=" + id + ", buyer=" + buyer.getName() + ", price=" + normalizedPrice + ", qty=" + requestedItem.getAmount());
         }
         persistenceManager.saveListings(new ArrayList<>(listings.values()), new ArrayList<>(orders.values()));
-        notificationService.notifyOrderCreated(order, buyer);
-        transactionHistoryService.recordOrderTransactionHistory(order, buyer.getUniqueId(), buyer.getName(), null);
         return AuctionOperationResult.success("Your order has been created and funds reserved.");
     }
 
@@ -204,8 +202,6 @@ public class AuctionOrderService {
         }
         transactionService.refundOrderBuyer(order.buyerId(), order.reservedAmount());
         persistenceManager.saveListings(new ArrayList<>(listings.values()), new ArrayList<>(orders.values()));
-        notificationService.notifyOrderCancelled(order);
-        transactionHistoryService.recordOrderTransactionHistory(order, buyerId, null, null);
         return AuctionOperationResult.success("Your order has been cancelled and funds refunded.");
     }
 

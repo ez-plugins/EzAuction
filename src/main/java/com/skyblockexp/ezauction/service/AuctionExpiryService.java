@@ -108,7 +108,6 @@ public class AuctionExpiryService {
                 orderIterator.remove();
                 transactionService.refundOrderBuyer(order.buyerId(), order.reservedAmount());
                 notificationService.notifyOrderExpiry(order);
-                transactionHistoryService.recordOrderTransactionHistory(order, order.buyerId(), null, null);
                 changed = true;
             }
         }

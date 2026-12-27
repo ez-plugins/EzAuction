@@ -1,6 +1,7 @@
 package com.skyblockexp.ezauction.market;
 
 import com.skyblockexp.ezauction.compat.Scheduler;
+import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import com.skyblockexp.ezauction.market.timed.TimedAuctionService;
 import com.skyblockexp.ezauction.model.AuctionListing;
 import java.util.ArrayList;
@@ -246,7 +247,9 @@ public final class MarketService implements MarketHooks, Listener {
                         "minutes", String.valueOf(minutes)));
             }
         }
-        if (expiredListings.enabled() && player.hasPermission("ezauction.auction.relist")) {
+        // Relisting is selling, so orders-only mode does not advertise it.
+        if (!OrdersOnlyConfig.isOrdersOnlyMode()
+                && expiredListings.enabled() && player.hasPermission("ezauction.auction.relist")) {
             int waiting = expiredListings.list(player.getUniqueId()).size();
             if (waiting > 0) {
                 player.sendMessage(messages.get("relist.reminder", "count", String.valueOf(waiting)));
