@@ -20,6 +20,7 @@ When enabled:
 - `/auction cancel`, `claim`, `history` and `inspect` keep working.
 - Every other `/auction` subcommand, `/liveauction` and `/bid` answer with the `general.orders-only` message.
 - Listings, live auctions and timed auctions are hidden from the menus.
+- Listing holograms (`listings`, `top`, `expiring`) are blank and cannot be placed. They show again when the mode is off. Order holograms keep working.
 
 Apply a change with `/auction reload` (restart on Folia). See [Orders-Only Setup](../guides/orders-only-setup.md) for what happens to existing listings.
 

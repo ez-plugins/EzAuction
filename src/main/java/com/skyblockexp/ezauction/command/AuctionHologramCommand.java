@@ -1,7 +1,9 @@
 package com.skyblockexp.ezauction.command;
 
 import com.skyblockexp.ezauction.command.hologram.HologramRemovalHandler;
+import com.skyblockexp.ezauction.config.AuctionCommandMessageConfiguration.GeneralMessages;
 import com.skyblockexp.ezauction.config.AuctionCommandMessageConfiguration.HologramMessages;
+import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import com.skyblockexp.ezauction.hologram.AuctionHologramManager;
 import com.skyblockexp.ezauction.hologram.AuctionHologramType;
 import java.util.ArrayList;
@@ -29,9 +31,16 @@ public final class AuctionHologramCommand implements CommandExecutor, TabComplet
     private final AuctionHologramManager hologramManager;
     private final HologramMessages messages;
     private final HologramRemovalHandler removalHandler;
+    private final String ordersOnlyMessage;
 
     public AuctionHologramCommand(JavaPlugin plugin, AuctionHologramManager hologramManager,
             HologramMessages messages) {
+        this(plugin, hologramManager, messages, GeneralMessages.defaults().ordersOnly());
+    }
+
+    public AuctionHologramCommand(JavaPlugin plugin, AuctionHologramManager hologramManager,
+            HologramMessages messages, String ordersOnlyMessage) {
+        this.ordersOnlyMessage = ordersOnlyMessage;
         this.hologramManager = hologramManager;
         this.messages = messages != null ? messages : HologramMessages.defaults();
         this.removalHandler = hologramManager != null ? new HologramRemovalHandler(plugin, hologramManager, this.messages) : null;
@@ -70,6 +79,10 @@ public final class AuctionHologramCommand implements CommandExecutor, TabComplet
                 if (type == null) {
                     sendMessage(player, messages.unknownType().replace("{type}", subcommand));
                     sendTypeList(player);
+                    return true;
+                }
+                if (OrdersOnlyConfig.isOrdersOnlyMode() && type.showsListings()) {
+                    sendMessage(player, ordersOnlyMessage);
                     return true;
                 }
                 Location placement = resolvePlacementLocation(player);

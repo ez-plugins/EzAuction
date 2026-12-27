@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Version
 
 ### Fixed
 
+- Listing holograms no longer advertise listings in orders-only mode, and holograms in chunks that load after startup are refreshed again instead of keeping old text.
 - A failed read or write of stored data is no longer treated as success. An unreadable data file or database now stops the plugin from starting instead of loading as empty and being overwritten, and `/auction reload` is refused if data cannot be saved and read back.
 - `orders-only-mode` in `orders-only.yml` had no effect. It now disables selling, browsing and buying listings, live auctions and timed auctions, and `/orders` opens the order browser. New message key: `general.orders-only`.
 - **Item duplication** - cancelling or buying a listing now also ends its live auction. Before, the item stayed in the live queue and could be handed out a second time.

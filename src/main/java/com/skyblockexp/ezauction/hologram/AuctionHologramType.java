@@ -110,6 +110,11 @@ public enum AuctionHologramType {
         this.aliases = aliases != null ? aliases.clone() : new String[0];
     }
 
+    /** Whether this display advertises auction listings, as opposed to buy orders. */
+    public boolean showsListings() {
+        return this == ACTIVE_LISTINGS || this == HIGHEST_LISTING || this == NEXT_EXPIRING;
+    }
+
     public String displayName() {
         return displayName;
     }

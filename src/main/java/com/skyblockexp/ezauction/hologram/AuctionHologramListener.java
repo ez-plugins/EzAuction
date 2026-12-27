@@ -6,6 +6,7 @@ import com.skyblockexp.ezauction.config.AuctionHologramConfiguration;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
@@ -17,6 +18,12 @@ public class AuctionHologramListener implements Listener {
 
     public AuctionHologramListener(AuctionHologramManager hologramManager) {
         this.hologramManager = hologramManager;
+    }
+
+    /** Holograms in chunks that load after startup would otherwise keep their old text. */
+    @EventHandler
+    public void onEntitiesLoad(EntitiesLoadEvent event) {
+        hologramManager.attach(event.getEntities());
     }
 
     @EventHandler
