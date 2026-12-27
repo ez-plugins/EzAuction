@@ -36,7 +36,7 @@ parent: Operations
 | `Communications link failure` | Check host/port and firewall rules |
 | `Access denied for user` | Verify username and password in `auction-storage.yml` |
 | `Unknown database` | Create the database: `CREATE DATABASE ezauction;` |
-| `Too many connections` | Reduce `pool-size` in `auction-storage.yml` |
+| `Too many connections` | Raise `max_connections` on the MySQL server |
 
 After fixing, always **restart** the server (not just `/auction reload`).
 

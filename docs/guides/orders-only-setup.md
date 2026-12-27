@@ -41,13 +41,13 @@ ezauction.auction.order   # browse buy orders
 
 And revoke or leave unconfigured:
 ```
-ezauction.use             # no longer needed
-ezauction.sell            # no longer needed
+ezauction.auction         # no longer needed
+ezauction.auction.sell    # no longer needed
 ```
 
 ## Reverting
 
-Set `orders-only-mode: false` and reload. Existing buy orders are preserved.
+Set `orders-only-mode: false` and restart. Existing buy orders are preserved.
 
 ## Related
 

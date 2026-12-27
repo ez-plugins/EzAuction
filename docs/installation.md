@@ -42,12 +42,12 @@ plugins/EzAuction/
 Edit `auction-storage.yml`. For most servers the default YAML backend works out of the box. To use MySQL:
 
 ```yaml
-backend: mysql
+type: mysql
 mysql:
   host: localhost
   port: 3306
   database: ezauction
-  user: root
+  username: ezauction
   password: changeme
 ```
 

@@ -6,15 +6,7 @@ parent: Step-by-Step Guides
 
 # Configure MySQL
 
-EzAuction defaults to a file-based YAML backend. Switch to MySQL for better performance on servers with many players or listings.
-
-## When to switch
-
-- More than ~50 concurrent players browsing/selling
-- You want cross-server data sharing
-- You want robust backup and query capabilities
-
-## Step 1 - Create a database
+## 1. Create a database
 
 ```sql
 CREATE DATABASE ezauction CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -23,52 +15,31 @@ GRANT ALL PRIVILEGES ON ezauction.* TO 'ezauction'@'%';
 FLUSH PRIVILEGES;
 ```
 
-## Step 2 - Edit `auction-storage.yml`
+## 2. Edit `plugins/EzAuction/auction-storage.yml`
 
 ```yaml
-storage:
-  backend: mysql         # change from yaml to mysql
-
+type: mysql            # yaml or mysql
 mysql:
   host: localhost
   port: 3306
   database: ezauction
   username: ezauction
   password: strongpassword
-  pool-size: 10
-  connection-timeout: 30000
-  idle-timeout: 600000
-  max-lifetime: 1800000
+  table-prefix: ezauction_
 ```
+
+## 3. Restart the server
+
+Check the log for MySQL errors.
+
+If the database cannot be reached at startup, EzAuction logs the error and uses YAML storage.
 
 {: .warning }
-> Migrate **before** players start listing items, or run a data migration to avoid losing existing YAML listings.
+> **Do not share one database between several servers.** Each server loads the data at startup and overwrites buy orders and pending returns with its own copy.
 
-## Step 3 - Restart
-
-Restart the server (not just `/auction reload`). EzAuction will create the required tables automatically on first startup.
-
-## Step 4 - Verify
-
-Check the startup log for:
-
-```
-[EzAuction] Connected to MySQL database.
-[EzAuction] Tables initialised.
-```
-
-If you see a connection error, double-check host/port, firewall rules, and credentials.
-
-## Connection pool tuning
-
-| Key | Recommendation |
-|-----|---------------|
-| `pool-size` | 2× CPU cores, or 10 for small servers |
-| `connection-timeout` | 30 000 ms |
-| `idle-timeout` | 600 000 ms (10 min) |
-| `max-lifetime` | 1 800 000 ms (30 min) |
+The `use-ssl` and `pool` settings are accepted but not applied yet. Each operation opens its own connection with the MySQL driver's default SSL behaviour.
 
 ## Related
 
-- [Storage configuration reference](../configuration/storage.md)
+- [Storage configuration](../configuration/storage.md)
 - [Troubleshooting](../operations/troubleshooting.md)

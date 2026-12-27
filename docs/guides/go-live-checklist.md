@@ -17,9 +17,9 @@ Run through this checklist before announcing EzAuction to your players.
 ## Configuration
 
 - [ ] `language:` in `auction.yml` matches your server's locale
-- [ ] `max-listings:` is set to a reasonable per-player cap
-- [ ] `listing-duration:` default and max are appropriate for your economy
-- [ ] `listing-fee:` and `deposit:` are configured (or set to `0` to disable)
+- [ ] `listings.max-listings-per-player` is set to a reasonable cap
+- [ ] `listings.default-duration-hours` and `listings.max-duration-hours` suit your economy
+- [ ] `listings.listing-deposit-percent` is set (or `0` to disable)
 - [ ] Storage backend is correct: `yaml` for small servers, `mysql` for larger ones  
   → [Configure MySQL guide](configure-mysql.md)
 - [ ] Discord webhooks configured and tested (if using)  
@@ -27,9 +27,8 @@ Run through this checklist before announcing EzAuction to your players.
 
 ## Permissions
 
-- [ ] Default group has `ezauction.use`, `ezauction.sell`, `ezauction.cancel`
-- [ ] Staff/admin group has `ezauction.admin.*`
-- [ ] VIP group has `ezauction.bypass.limit` (if applicable)
+- [ ] Default group keeps `ezauction.auction`, `ezauction.auction.sell` and `ezauction.auction.buy` (on by default)
+- [ ] Staff have `ezauction.admin.reload` and `ezauction.admin.inspect`
 - [ ] Team auction permissions set (`ezauction.auction.team` / `ezauction.auction.team.sell`)
 
 ## Testing

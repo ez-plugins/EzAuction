@@ -36,10 +36,11 @@ Get `EzAuction-x.x.x.jar` from [GitHub Releases](https://modrinth.com/plugin/eza
 Open `plugins/EzAuction/auction.yml`. At minimum, confirm:
 
 ```yaml
-language: en          # en, es, nl, zh
-max-listings: 5       # listings per player
-listing-duration: 7d  # default duration
-listing-fee: 0.0      # upfront fee (0 = disabled)
+language: en                      # en, es, nl, zh
+listings:
+  default-duration-hours: 24
+  max-listings-per-player: 3
+  listing-deposit-percent: 5.0    # refundable
 ```
 
 See [auction.yml reference](../configuration/auction-yml.md) for all keys.
@@ -50,7 +51,7 @@ If you plan to use MySQL, edit `plugins/EzAuction/auction-storage.yml` before pl
 
 ## Step 5 - Set permissions
 
-Grant the default permissions group `ezauction.use`, `ezauction.sell`, and `ezauction.cancel`. Operators inherit `ezauction.admin.*` by default.
+Players can browse, buy, sell, order and bid by default. Grant staff permissions such as `ezauction.admin.reload` as needed.
 
 See [Permissions](../reference/permissions.md) for a full list.
 

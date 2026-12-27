@@ -6,6 +6,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Version
 
 ## [Unreleased]
 
+### Changed
+
+- `/auction reload` now applies every configuration file without a restart (restrictions and sales tax only on Folia).
+
+### Fixed
+
+- **Item duplication** - cancelling or buying a listing now also ends its live auction. Before, the item stayed in the live queue and could be handed out a second time.
+- Live auctions: an unsold or force-cancelled item stays on sale instead of also being returned to the seller, stale queue entries are skipped, and bids in escrow are refunded when the server stops.
+- `/auction relist` failed unless you carried a second copy of the item.
+- The **Pending Returns** button in the browser was hidden behind the Live Auctions button. It now takes that slot while there is something to claim; `/liveauction` still works.
+- A mistyped entry in `listings.duration-options` stopped the plugin from starting. Invalid entries are now ignored.
+- Creating or cancelling listings and orders no longer writes fake trades to the transaction history, and no longer sends "fulfilled" or "inventory full" messages.
+- Removed a duplicate, untranslated "item returned" chat message, and the word "expired" from the message shown after cancelling (existing message files keep the old text).
+- All data is now saved when the plugin is disabled.
+
 ## [2.5.0] - 2026-12-19
 
 ### Added

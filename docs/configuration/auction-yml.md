@@ -6,162 +6,168 @@ parent: Configuration
 
 # auction.yml
 
-The main configuration file. Controls language, listing rules, durations, deposit fees, and feature toggles.
+The main configuration file. Below are the shipped defaults with their comments. Apply changes with [`/auction reload`](../operations/reloading.md). Market features are described [further down](#market-features-market).
 
-## Language
+## Core settings
 
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `language` | string | `en` | Language code for messages. Supported: `en`, `es`, `nl`, `zh`. |
+```yaml
+# Primary configuration for the EzAuction plugin.
+debug: false
+# Choose any language code that has matching files under messages/*_<code>.yml (defaults to English when missing).
+language: en
+# Storage settings are managed in auction-storage.yml, menu layouts live in messages/menu-layout_*.yml,
+# menu interaction defaults reside in messages/menu-interactions_*.yml, and item values are configured in auction-values.yml.
+listings:
+  default-duration-hours: 24
+  max-duration-hours: 72
+  # Optional custom list of durations players can choose from when creating listings or buy orders.
+  # Values support minute or hour units (e.g. "30m", "90m", "1.5h", "24h"). Invalid entries are ignored.
+  # Leave the list empty to fall back to the default rotation of 6h, 12h, 24h, and 48h options.
+  duration-options:
+    - 6h
+    - 12h
+    - 24h
+    - 48h
+  minimum-price: 10.0
+  listing-deposit-percent: 5.0
+  # Base number of active listings allowed per player. Island level tiers can override this value.
+  max-listings-per-player: 3
+holograms:
+  enabled: true
+  # Interval (in ticks) between hologram refreshes. 20 ticks = 1 second.
+  update-interval-ticks: 100
+  # Horizontal radius (in blocks) used to find and reattach existing holograms when placing new ones.
+  search-radius: 2.5
+  # Vertical offset applied when spawning holograms above the target block.
+  height-offset: 1.75
+  # Default radius (in blocks) searched by /auctionhologram list|clear|clearall.
+  removal-radius: 10.0
+  # Hard cap on the radius a player may pass to the removal commands.
+  max-removal-radius: 64.0
+  # Allow removing untagged TextDisplay entities via the --untagged flag.
+  allow-untagged-removal: true
+live-auctions:
+  enabled: true
+  # When enabled, new listings are pushed into a live announcement queue that can be consumed sequentially.
+  queue-enabled: true
+  # Broadcast queued live auctions to the server chat.
+  display-in-chat: true
+  # Interval (in ticks) between live auction broadcasts when chat display is enabled.
+  announcement-interval-ticks: 200
+  # If a bid is placed within this many seconds of the auction ending, the timer is reset to this value
+  # to prevent last-second sniping. Set to 0 to disable anti-snipe protection.
+  min-time-before-finish-seconds: 5
+  countdown:
+    # Whether to use EzCountdown for per-player display notifications (ACTION_BAR, BOSS_BAR, etc.).
+    # Requires EzCountdown soft-dependency. When false, only chat-based reminders are used.
+    ezcountdown-enabled: false
+    # Automatically use EzCountdown if the plugin is installed, regardless of ezcountdown-enabled.
+    # Set to false to rely solely on ezcountdown-enabled for manual control.
+    ezcountdown-auto-detect: true
+    # Which EzCountdown display types to use by default. Each player can override this in their preferences.
+    # Valid values: ACTION_BAR, BOSS_BAR, CHAT, TITLE, SCOREBOARD
+    display-types:
+      - ACTION_BAR
+    # Format string for the EzCountdown display. Use {formatted} for the default formatted countdown.
+    format-message: "{formatted}"
+    # Message to show when a countdown starts (leave blank to skip).
+    start-message: ""
+    # Message to show when the countdown ends.
+    end-message: "Auction ended!"
+    # Duration in seconds for the EzCountdown display. Should match the live auction broadcast interval.
+    duration-seconds: 60
+    # Interval (in seconds) for periodic chat countdown reminders (0 = disabled; use chat-reminder-at-seconds instead).
+    chat-reminder-interval-seconds: 0
+    # Send chat reminders at these specific seconds remaining (only used when interval is 0).
+    chat-reminder-at-seconds:
+      - 30
+      - 10
+      - 5
+  bidding:
+    # Minimum bid increment as a percentage of the current price (0 = no minimum).
+    minimum-bid-increment-percent: 5.0
+    # Minimum bid increment as a fixed amount (applied after percentage, whichever is higher).
+    minimum-bid-increment-fixed: 10.0
+  # When true, enables the optional per-player chat filter that mutes non-auction messages
+  # while a player is actively participating in a live auction. Players must opt-in via /bid mutechat on.
+  chat-filter-feature-enabled: false
 
-## Listing rules
+history-gui:
+  enabled: true # Set to false to disable the auction history GUI and related commands.
 
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `listing-max-duration` | integer | `72` | Maximum listing duration in hours. |
-| `listing-fee` | string | `"0"` | Flat amount (e.g. `100`) or percentage (e.g. `5%`) charged when creating a listing. |
-| `max-listings-per-player` | integer | `5` | Maximum active listings per player. Override per-player with permission groups via the API. |
-| `auto-remove-expired` | boolean | `true` | Automatically expire and remove old listings. |
-| `history-enabled` | boolean | `true` | Track and display transaction history. |
-| `notification-sound` | string | `ENTITY_EXPERIENCE_ORB_PICKUP` | Sound played when a listing sells. Use Bukkit sound names. |
+display:
+  # Date/time format used when showing listing expiry times (java.time.format.DateTimeFormatter pattern).
+  date-format: "dd-MM-yy HH:mm:ss"
+  # Currency display template. Use {amount} as the placeholder for the formatted number.
+  # Leave blank to use Vault's economy.format() output (recommended when using a Vault economy plugin).
+  # Examples:  "{amount} coins"  "$&a{amount}"  "{amount}€"
+  currency-format: ""
+  # Number format pattern (DecimalFormat) applied to {amount} when currency-format is set.
+  # Only used when currency-format is non-empty. Default produces "1,234.56".
+  currency-number-format: "#,##0.00"
 
-## GUI
+# Uses TeamsAPI to make Faction Auctions possible
+# Download on Modrinth: https://modrinth.com/plugin/teams-api
+team-auctions:
+  enabled: true # Set to false to disable team-scoped auction listings.
 
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `gui-title` | string | `"Auction House"` | Title shown on the browser GUI. |
-| `holograms-enabled` | boolean | `false` | Enable hologram displays (requires Minecraft 1.19+). |
+# Settings for item claiming (items returned from expired/cancelled auctions or fulfilled buy orders).
+claim:
+  # Number of days before unclaimed return items expire and are removed. Set to 0 to disable expiry.
+  expiry-days: 7
 
-## Holograms
-
-Requires Minecraft 1.19+ (TextDisplay entities). Holograms are configured under the top-level `holograms:` block.
-
-See [Auction Holograms](../features/auction-holograms.md) for placement, listing, and safe removal.
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `holograms.enabled` | boolean | `true` | Enable in-world auction hologram displays. |
-| `holograms.update-interval-ticks` | long | `100` | Interval between hologram refreshes (20 ticks = 1 second). |
-| `holograms.search-radius` | double | `2.5` | Horizontal radius used to re-attach existing holograms when placing a new one. |
-| `holograms.height-offset` | double | `1.75` | Vertical offset applied above the targeted block when spawning. |
-| `holograms.removal-radius` | double | `10.0` | Default radius searched by `/auctionhologram list`, `clear`, and `clearall`. |
-| `holograms.max-removal-radius` | double | `64.0` | Hard cap on the radius a player may pass to those commands. |
-| `holograms.allow-untagged-removal` | boolean | `true` | Allow the `--untagged` flag, which also matches other plugins' TextDisplays. Use with care. |
-| `holograms.max-holograms` | int | `100` | Maximum number of tracked holograms; placement is denied beyond this. |
-
-## Restrictions - item blacklist
-
-Applied when creating listings and buy orders (including the sell menu and live auction queue). Holders of `ezauction.bypass.blacklist` are exempt.
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `restrictions.blacklist.enabled` | boolean | `true` | Master toggle for the blacklist. |
-| `restrictions.blacklist.materials` | list | admin-only items | Material names to block. `*` wildcards are supported (e.g. `*_SPAWN_EGG`). The default list covers bedrock, barrier, light, command/structure blocks, jigsaw, debug stick, knowledge book, spawner and reinforced deepslate. |
-| `restrictions.blacklist.display-name-contains` | list | `[]` | Block items whose custom display name contains any fragment (case-insensitive). |
-
-## Restrictions - price limits
-
-Holders of `ezauction.bypass.pricelimits` are exempt. The per-item price is the total price divided by the stack size.
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `restrictions.price-limits.enabled` | boolean | `false` | Master toggle for price limits. |
-| `restrictions.price-limits.maximum-price` | double | `0.0` | Highest total price for one listing or order. `0` = no cap. |
-| `restrictions.price-limits.items.<MATERIAL>.minimum` | double | `0.0` | Lowest allowed per-item price for that material. `0` = unbounded. |
-| `restrictions.price-limits.items.<MATERIAL>.maximum` | double | `0.0` | Highest allowed per-item price for that material. `0` = unbounded. |
-
-The existing `listings.minimum-price` still applies on top of these limits.
-
-## Sales tax
-
-A percentage withheld from the seller's payout when a sale completes (the money is removed from the economy). The buyer always pays the listed price. Sellers are told how much was deducted.
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `sales-tax.enabled` | boolean | `false` | Master toggle for sales tax. |
-| `sales-tax.percent` | double | `5.0` | Base tax percentage (0-100). |
-| `sales-tax.apply-to.listings` | boolean | `true` | Tax completed listing purchases. |
-| `sales-tax.apply-to.orders` | boolean | `true` | Tax fulfilled buy orders (paid by the fulfilling seller). |
-| `sales-tax.apply-to.live-auctions` | boolean | `true` | Tax live auction payouts. |
-| `sales-tax.tiers` | list | `[]` | Rank discounts as `"permission: percent"`, e.g. `"ezauction.tax.vip: 2.5"`. The lowest matching rate wins. |
-
-`ezauction.tax.exempt` removes the tax entirely. Permissions are only evaluated for online sellers; offline sellers pay the base rate. Related messages live under `backend.restrictions` in `messages_*.yml`.
-
-## Currency
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `currency-type` | string | `vault` | Economy backend: `vault`, `xp`, or a custom provider. |
-
-## Team auctions
-
-Requires the [TeamsAPI](https://modrinth.com/plugin/teams-api) soft-dependency.
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `team-auctions.enabled` | boolean | `true` | Master toggle for team-scoped listings. The GUI toggle button is hidden when TeamsAPI is absent. |
-
-When enabled and TeamsAPI is present:
-- A **Team Auctions** toggle appears in the browser GUI (configurable in `menu-layout_*.yml`).
-- `/auction team` browses the team's listings.
-- `/auction team sell` lists the held item as a team listing.
-
-See [Team Auctions](../features/team-auctions.md) for the full feature guide.
+# Item blacklist and price limits applied when creating listings and buy orders.
+# Players with ezauction.bypass.blacklist / ezauction.bypass.pricelimits are never restricted.
+restrictions:
+  blacklist:
+    enabled: true
+    # Material names to block. '*' wildcards are supported (e.g. "*_SPAWN_EGG"). Omit this key to use the
+    # built-in list of admin-only items (bedrock, barrier, command blocks, structure blocks, ...).
+    materials:
+      - BEDROCK
+      - BARRIER
+      - LIGHT
+      - COMMAND_BLOCK
+      - CHAIN_COMMAND_BLOCK
+      - REPEATING_COMMAND_BLOCK
+      - COMMAND_BLOCK_MINECART
+      - STRUCTURE_BLOCK
+      - STRUCTURE_VOID
+      - JIGSAW
+      - DEBUG_STICK
+      - KNOWLEDGE_BOOK
+      - SPAWNER
+      - REINFORCED_DEEPSLATE
+    # Block items whose custom display name contains any of these fragments (case-insensitive).
+    display-name-contains: []
+  price-limits:
+    enabled: false
+    # Highest total price allowed for a single listing or order. 0 = no cap.
+    maximum-price: 0.0
+    # Optional per-item price range (price divided by stack size). 0 = unbounded.
+    items:
+      DIAMOND:
+        minimum: 0.0
+        maximum: 0.0
+# Sales tax withheld from the seller's payout (listings, buy orders and live auctions).
+sales-tax:
+  enabled: false
+  # Base tax percentage (0-100).
+  percent: 5.0
+  apply-to:
+    listings: true
+    orders: true
+    live-auctions: true
+  # Optional rank discounts as "permission: percent". The lowest matching rate wins.
+  # Permission ezauction.tax.exempt removes the tax entirely. Offline sellers pay the base rate.
+  tiers: []
+  # tiers:
+  #   - "ezauction.tax.vip: 2.5"
+```
 
 ## Live auctions - countdown
 
-Controls the countdown timer displayed during live auctions. Requires the [EzCountdown](https://modrinth.com/plugin/ezcountdown) soft-dependency for non-chat displays.
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `live-auctions.countdown.ezcountdown-enabled` | boolean | `false` | Use EzCountdown for rich countdown displays. Requires EzCountdown to be installed. When `false`, only chat reminders are sent. |
-| `live-auctions.countdown.display-types` | list | `[ACTION_BAR]` | EzCountdown display types. Valid values: `ACTION_BAR`, `BOSS_BAR`, `CHAT`, `TITLE`, `SCOREBOARD`. |
-| `live-auctions.countdown.format-message` | string | `"{formatted}"` | Countdown text format. `{formatted}` is replaced with the default HH:MM:SS string from EzCountdown. |
-| `live-auctions.countdown.start-message` | string | `""` | Message shown when the countdown starts (blank = none). |
-| `live-auctions.countdown.end-message` | string | `"Auction ended!"` | Message shown when the countdown reaches zero. |
-| `live-auctions.countdown.duration-seconds` | integer | `60` | How long (seconds) each live auction runs. |
-| `live-auctions.countdown.chat-reminder-interval-seconds` | integer | `0` | Send a chat reminder every N seconds. `0` = disabled. |
-| `live-auctions.countdown.chat-reminder-at-seconds` | list | `[30, 10, 5]` | Send a chat reminder when this many seconds remain. Empty list = disabled. |
-
-## Live auctions - bidding
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `live-auctions.bidding.minimum-bid-increment-percent` | double | `5.0` | Minimum bid must be at least this % above the current bid. |
-| `live-auctions.bidding.minimum-bid-increment-fixed` | double | `10.0` | Minimum bid must be at least this amount above the current bid. Both percent and fixed are evaluated; the higher result wins. |
-
-## Live auctions - chat filter
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `live-auctions.chat-filter-feature-enabled` | boolean | `false` | Enable the opt-in chat filter feature. When `true`, players can use `/bid mutechat on` to suppress non-auction chat while in a live auction session. |
-
-## Claim expiry
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `claim.expiry-days` | integer | `7` | Number of days a pending return item is held before it is considered expired. Shown in the item lore inside the Claim GUI. Minimum effective value is `1`. |
-
-## Example minimal `auction.yml`
-
-```yaml
-language: en
-
-listing-max-duration: 48
-listing-fee: "2%"
-max-listings-per-player: 3
-auto-remove-expired: true
-history-enabled: true
-notification-sound: ENTITY_EXPERIENCE_ORB_PICKUP
-
-gui-title: "Auction House"
-holograms-enabled: false
-
-currency-type: vault
-
-team-auctions:
-  enabled: true
-```
+`live-auctions.countdown` controls the countdown of live auctions. [EzCountdown](https://modrinth.com/plugin/ezcountdown) is only needed for displays other than chat.
 
 ## Market features (`market:`)
 

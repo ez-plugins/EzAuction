@@ -22,19 +22,21 @@ Players need `ezauction.auction.sell`. The menu lets the player set the price, q
 
 ## Durations
 
-Listings accept human-readable durations such as `12h`, `30m`, or `2d`. The maximum allowed duration is controlled by `listing-max-duration` (hours) in `auction.yml`. Durations longer than the limit are rejected.
+Listings accept durations such as `30m` or `12h`. Longer durations than `listings.max-duration-hours` are reduced to that maximum.
 
-## Fees, deposits, and limits
+## Deposits and limits
 
-| Rule | Config key | Default | Effect |
-|------|-----------|---------|--------|
-| Listing fee | `listing-fee` | `"0"` | Charged when a listing is created. A flat amount (e.g. `100`) or a percentage of the price (e.g. `5%`). |
-| Max duration | `listing-max-duration` | `72` | Maximum listing lifetime in hours. |
-| Max active listings | `max-listings-per-player` | `5` | How many listings a player may have at once. Can be raised per-player via permission groups and the API. |
-| Auto-expire | `auto-remove-expired` | `true` | Expired, unsold listings are automatically removed. |
-| Currency | `currency-type` | `vault` | Economy backend: `vault`, `xp`, or a custom provider. |
+All keys are under `listings:` in `auction.yml`.
 
-The listing fee is taken up front. If the item sells, the seller receives the full sale price. If the listing expires unsold, the item is returned to the seller (see [Claiming returns](#claiming-returns)).
+| Rule | Config key | Default |
+|------|-----------|---------|
+| Default duration | `default-duration-hours` | `24` |
+| Maximum duration | `max-duration-hours` | `72` |
+| Minimum price | `minimum-price` | `10.0` |
+| Deposit (percentage of the price) | `listing-deposit-percent` | `5.0` |
+| Active listings per player | `max-listings-per-player` | `3` |
+
+The deposit is charged when the listing is created and refunded when it sells, is cancelled or expires. Other plugins can change the listing limit with an [`AuctionListingLimitResolver`](../reference/api.md).
 
 ## Buying a listing
 
@@ -54,7 +56,7 @@ Requires `ezauction.auction.buy`. Buyers pay the listed price; the seller is cre
 - With no ID, the command lists your own active listings and orders so you can cancel them.
 - With an ID, it cancels that specific listing and returns the item to you.
 
-Cancelling early returns the listed item. Whether the up-front listing fee is refunded depends on your configured fee behaviour.
+Cancelling returns the item and the deposit.
 
 ## Expiry
 
