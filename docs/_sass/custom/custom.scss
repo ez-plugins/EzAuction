@@ -1,0 +1,33 @@
+// Loaded after the theme's own styles, so these rules win at equal specificity.
+
+// Sidebar: the theme's light gradient would hide the text on the dark sidebar.
+.nav-list .nav-list-item .nav-list-link:hover {
+  color: $yellow-200;
+  background-image: none;
+  background-color: rgba($yellow-200, 0.07);
+}
+
+.nav-list .nav-list-item .nav-list-link.active {
+  color: $yellow-200;
+  background-image: none;
+  background-color: rgba($yellow-200, 0.14);
+  box-shadow: inset 3px 0 0 $yellow-200;
+}
+
+// Inline code: a soft chip instead of the theme's bright outline.
+:not(pre, figure) > code {
+  color: #ffe9a8;
+  background-color: $code-background-color;
+  border: 1px solid #2b3b52;
+  border-radius: 5px;
+  padding: 0.1em 0.3em;
+  font-size: 0.8em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+a code,
+a:visited code {
+  color: $link-color;
+  border-color: #2b3b52;
+}
