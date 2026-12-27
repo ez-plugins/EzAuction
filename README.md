@@ -42,15 +42,15 @@ Folia support is experimental and holograms are disabled there.
 | `/liveauction`, `/bid <amount>` | Live auctions |
 | `/auctionhistory` | Your transaction history |
 
-See every [command](https://ez-plugins.github.io/ezauction/reference/commands) and [permission](https://ez-plugins.github.io/ezauction/reference/permissions).
+See every [command](https://ez-plugins.github.io/EzAuction/reference/commands) and [permission](https://ez-plugins.github.io/EzAuction/reference/permissions).
 
 ## Documentation
 
-- [Getting started](https://ez-plugins.github.io/ezauction/getting-started)
-- [Features](https://ez-plugins.github.io/ezauction/features)
-- [Configuration](https://ez-plugins.github.io/ezauction/configuration)
-- [Integrations](https://ez-plugins.github.io/ezauction/integrations)
-- [Developer API and events](https://ez-plugins.github.io/ezauction/reference/api)
+- [Getting started](https://ez-plugins.github.io/EzAuction/getting-started)
+- [Features](https://ez-plugins.github.io/EzAuction/features)
+- [Configuration](https://ez-plugins.github.io/EzAuction/configuration)
+- [Integrations](https://ez-plugins.github.io/EzAuction/integrations)
+- [Developer API and events](https://ez-plugins.github.io/EzAuction/reference/api)
 - [Changelog](CHANGELOG.md)
 
 ## Building
