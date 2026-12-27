@@ -1,5 +1,6 @@
 package com.skyblockexp.ezauction.storage.mysql;
 
+import com.skyblockexp.ezauction.storage.StorageException;
 import com.skyblockexp.ezauction.transaction.AuctionTransactionHistoryEntry;
 import com.skyblockexp.ezauction.transaction.AuctionTransactionType;
 import com.skyblockexp.ezauction.EzAuctionPlugin;
@@ -141,8 +142,7 @@ public class MysqlAuctionHistoryStorage implements AuctionHistoryStorage {
                 result.put(entry.getKey(), deque);
             }
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    "Failed to load transaction history from MySQL.", ex);
+            throw new StorageException("Failed to load transaction history from MySQL.", ex);
         }
         return result;
     }
@@ -170,8 +170,7 @@ public class MysqlAuctionHistoryStorage implements AuctionHistoryStorage {
             }
             connection.commit();
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    "Failed to save history to MySQL.", ex);
+            throw new StorageException("Failed to save history to MySQL.", ex);
         } finally {
             historyWriteLock.unlock();
         }
@@ -199,8 +198,7 @@ public class MysqlAuctionHistoryStorage implements AuctionHistoryStorage {
             }
             connection.commit();
         } catch (SQLException ex) {
-            logger.log(Level.SEVERE,
-                    String.format("Failed to save history for player %s to MySQL.", playerId),
+            throw new StorageException(String.format("Failed to save history for player %s to MySQL.", playerId),
                     ex);
         } finally {
             historyWriteLock.unlock();

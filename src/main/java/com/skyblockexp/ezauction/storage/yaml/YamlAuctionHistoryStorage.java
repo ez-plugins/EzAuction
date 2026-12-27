@@ -1,5 +1,6 @@
 package com.skyblockexp.ezauction.storage.yaml;
 
+import com.skyblockexp.ezauction.storage.StorageException;
 import com.skyblockexp.ezauction.transaction.AuctionTransactionHistoryEntry;
 import com.skyblockexp.ezauction.transaction.AuctionTransactionType;
 import com.skyblockexp.ezauction.EzAuctionPlugin;
@@ -86,7 +87,7 @@ public final class YamlAuctionHistoryStorage implements AuctionHistoryStorage {
         try {
             writeAllLocked(history);
         } catch (IOException ex) {
-            plugin.getLogger().log(Level.SEVERE, "Failed to save auction history YAML file.", ex);
+            throw new StorageException("Failed to save auction history YAML file.", ex);
         } finally {
             historyLock.unlock();
         }
@@ -106,8 +107,7 @@ public final class YamlAuctionHistoryStorage implements AuctionHistoryStorage {
             existing.put(playerId, copy);
             writeAllLocked(existing);
         } catch (IOException ex) {
-            plugin.getLogger().log(Level.SEVERE,
-                    "Failed to save auction history YAML file for player " + playerId + '.', ex);
+            throw new StorageException("Failed to save auction history YAML file for player " + playerId + '.', ex);
         } finally {
             historyLock.unlock();
         }

@@ -1,5 +1,7 @@
 package com.skyblockexp.ezauction.market;
 
+import java.io.File;
+import com.skyblockexp.ezauction.storage.StorageException;
 import com.skyblockexp.ezauction.compat.Scheduler;
 import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import com.skyblockexp.ezauction.market.timed.TimedAuctionService;
@@ -24,6 +26,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class MarketService implements MarketHooks, Listener {
 
+    private final List<YamlDataFile> dataFiles = new ArrayList<>();
     private final JavaPlugin plugin;
     private final MarketConfiguration configuration;
     private final MarketMessages messages;
@@ -47,18 +50,50 @@ public final class MarketService implements MarketHooks, Listener {
         this.currency = currency;
         java.io.File folder = plugin.getDataFolder();
         this.priceHistory = new PriceHistoryService(configuration.priceHistory(),
-                new YamlDataFile(folder, "price-history.yml", plugin.getLogger()));
+                dataFile(folder, "price-history.yml"));
         this.watchlist = new WatchlistService(configuration.watchlist(), messages,
-                new YamlDataFile(folder, "watchlist.yml", plugin.getLogger()), currency);
+                dataFile(folder, "watchlist.yml"), currency);
         this.earnings = new EarningsLedger(configuration.offlineEarnings(), messages,
-                new YamlDataFile(folder, "offline-earnings.yml", plugin.getLogger()), currency);
+                dataFile(folder, "offline-earnings.yml"), currency);
         this.sellerStats = new SellerStatsService(configuration.leaderboard(),
-                new YamlDataFile(folder, "seller-stats.yml", plugin.getLogger()));
+                dataFile(folder, "seller-stats.yml"));
         this.expiredListings = new ExpiredListingStore(configuration.relist(),
-                new YamlDataFile(folder, "expired-listings.yml", plugin.getLogger()));
+                dataFile(folder, "expired-listings.yml"));
         this.featured = new FeaturedService(configuration.featured(),
-                new YamlDataFile(folder, "featured-listings.yml", plugin.getLogger()));
+                dataFile(folder, "featured-listings.yml"));
         this.auditLog = new AuditLog(configuration.auditLog(), folder, plugin.getLogger());
+    }
+
+    private YamlDataFile dataFile(File folder, String name) {
+        YamlDataFile file = new YamlDataFile(folder, name, plugin.getLogger());
+        dataFiles.add(file);
+        return file;
+    }
+
+    /**
+     * Writes all market data synchronously.
+     *
+     * @throws StorageException if a file cannot be written
+     */
+    public void checkpoint() {
+        saveAll();
+        if (timedAuctions != null) {
+            timedAuctions.save();
+        }
+        for (YamlDataFile file : dataFiles) {
+            if (file.saveFailed()) {
+                throw new StorageException("Could not save " + file.name() + '.');
+            }
+        }
+    }
+
+    private void saveAll() {
+        priceHistory.save();
+        watchlist.save();
+        earnings.save();
+        sellerStats.save();
+        expiredListings.save();
+        featured.save();
     }
 
     /** Source of the currently active listings (used for expiry reminders and the seller view). */
@@ -112,12 +147,7 @@ public final class MarketService implements MarketHooks, Listener {
     }
 
     public void disable() {
-        priceHistory.save();
-        watchlist.save();
-        earnings.save();
-        sellerStats.save();
-        expiredListings.save();
-        featured.save();
+        saveAll();
         if (flushTask != null) {
             flushTask.cancel();
             flushTask = null;
@@ -130,6 +160,9 @@ public final class MarketService implements MarketHooks, Listener {
 
     public void setTimedAuctions(TimedAuctionService timedAuctions) {
         this.timedAuctions = timedAuctions;
+        if (timedAuctions != null && timedAuctions.dataFile() != null) {
+            dataFiles.add(timedAuctions.dataFile());
+        }
     }
 
     public MarketConfiguration configuration() {

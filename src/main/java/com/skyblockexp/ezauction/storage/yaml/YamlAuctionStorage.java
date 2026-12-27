@@ -1,5 +1,6 @@
 package com.skyblockexp.ezauction.storage.yaml;
 
+import com.skyblockexp.ezauction.storage.StorageException;
 import com.skyblockexp.ezauction.model.AuctionListing;
 import com.skyblockexp.ezauction.model.AuctionOrder;
 import com.skyblockexp.ezauction.EzAuctionPlugin;
@@ -180,8 +181,7 @@ public final class YamlAuctionStorage implements AuctionStorage {
         try {
             configuration.save(listingsFile);
         } catch (IOException ex) {
-            plugin.getLogger().log(Level.SEVERE,
-                    "Failed to save " + EzAuctionPlugin.DISPLAY_NAME + " listings file.", ex);
+            throw new StorageException("Failed to save the listings file.", ex);
         }
     }
 
@@ -212,8 +212,7 @@ public final class YamlAuctionStorage implements AuctionStorage {
         try {
             configuration.save(returnsFile);
         } catch (IOException ex) {
-            plugin.getLogger().log(Level.SEVERE,
-                    "Failed to save " + EzAuctionPlugin.DISPLAY_NAME + " returns file.", ex);
+            throw new StorageException("Failed to save the returns file.", ex);
         }
     }
 

@@ -1,6 +1,13 @@
 package com.skyblockexp.ezauction.persistence;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import com.skyblockexp.ezauction.storage.StorageException;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -26,6 +33,7 @@ public class AuctionPersistenceManager {
     private final DistributedAuctionListingStorage distributedStorage;
     private final ExecutorService executor;
     private volatile boolean storageReady = false;
+    private final Set<String> failedDeletes = ConcurrentHashMap.newKeySet();
     private final Object persistenceLock = new Object();
     private CompletableFuture<Void> persistenceChain = CompletableFuture.completedFuture(null);
 
@@ -94,7 +102,71 @@ public class AuctionPersistenceManager {
      */
     public void saveReturns(Map<UUID, List<ItemStack>> returnsByPlayer) {
         if (!storageReady) return;
-        schedulePersistenceTask(() -> storage.saveReturns(returnsByPlayer));
+        // The live map keeps changing on the server thread, so the writer gets its own copy.
+        Map<UUID, List<ItemStack>> copy = copyOf(returnsByPlayer);
+        schedulePersistenceTask(() -> storage.saveReturns(copy));
+    }
+
+
+    /**
+     * Writes the given state synchronously and reads it back, so that it is safe to drop it from memory.
+     *
+     * @throws StorageException if anything cannot be written or read, or is missing when read back
+     */
+    public void checkpoint(Collection<AuctionListing> listings, Collection<AuctionOrder> orders,
+            Map<UUID, List<ItemStack>> returnsByPlayer) {
+        if (!storageReady) {
+            throw new StorageException("Storage is not available.");
+        }
+        awaitPersistenceCompletion();
+        if (distributedStorage != null) {
+            for (String id : new ArrayList<>(failedDeletes)) {
+                distributedStorage.deleteListing(id);
+                failedDeletes.remove(id);
+            }
+            listings.forEach(distributedStorage::insertListing);
+        }
+        Map<UUID, List<ItemStack>> returns = copyOf(returnsByPlayer);
+        storage.saveListings(listings, orders);
+        storage.saveReturns(returns);
+
+        AuctionStorageSnapshot stored = storage.load();
+        Set<String> listingIds = listings.stream().map(AuctionListing::id).collect(Collectors.toSet());
+        Set<String> orderIds = orders.stream().map(AuctionOrder::id).collect(Collectors.toSet());
+        if (!stored.listings().keySet().equals(listingIds)) {
+            throw new StorageException("The stored listings do not match the ones in memory.");
+        }
+        if (!stored.orders().keySet().equals(orderIds)) {
+            throw new StorageException("The stored orders do not match the ones in memory.");
+        }
+        if (!countItems(stored.pendingReturns()).equals(countItems(returns))) {
+            throw new StorageException("The stored pending returns do not match the ones in memory.");
+        }
+    }
+
+    private static Map<UUID, List<ItemStack>> copyOf(Map<UUID, List<ItemStack>> returnsByPlayer) {
+        Map<UUID, List<ItemStack>> copy = new HashMap<>();
+        returnsByPlayer.forEach((playerId, items) -> {
+            List<ItemStack> list = new ArrayList<>();
+            for (ItemStack item : items) {
+                if (item != null && !item.getType().isAir() && item.getAmount() > 0) {
+                    list.add(item.clone());
+                }
+            }
+            copy.put(playerId, list);
+        });
+        return copy;
+    }
+
+    private static Map<UUID, Integer> countItems(Map<UUID, List<ItemStack>> returnsByPlayer) {
+        Map<UUID, Integer> counts = new HashMap<>();
+        returnsByPlayer.forEach((playerId, items) -> {
+            int total = items.stream().mapToInt(ItemStack::getAmount).sum();
+            if (total > 0) {
+                counts.put(playerId, total);
+            }
+        });
+        return counts;
     }
 
 
@@ -130,10 +202,7 @@ public class AuctionPersistenceManager {
                 try {
                     task.run();
                 } catch (Exception ex) {
-                    com.skyblockexp.ezauction.bootstrap.PluginRegistry registry = EzAuctionPlugin.getStaticRegistry();
-                    if (registry != null && registry.getConfiguration() != null && registry.getConfiguration().debug()) {
-                        LOGGER.log(Level.SEVERE, "[EzAuction][ERROR] Persistence task error", ex);
-                    }
+                    LOGGER.log(Level.SEVERE, "[EzAuction] Failed to save auction data.", ex);
                 }
             }, executor);
         }
@@ -159,7 +228,15 @@ public class AuctionPersistenceManager {
      */
     public void deleteListing(String listingId) {
         if (!storageReady || distributedStorage == null || listingId == null || listingId.isEmpty()) return;
-        schedulePersistenceTask(() -> distributedStorage.deleteListing(listingId));
+        schedulePersistenceTask(() -> {
+            try {
+                distributedStorage.deleteListing(listingId);
+                failedDeletes.remove(listingId);
+            } catch (RuntimeException ex) {
+                failedDeletes.add(listingId);
+                throw ex;
+            }
+        });
     }
 
 

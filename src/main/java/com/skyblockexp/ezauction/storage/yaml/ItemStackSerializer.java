@@ -1,5 +1,6 @@
 package com.skyblockexp.ezauction.storage.yaml;
 
+import com.skyblockexp.ezauction.storage.StorageException;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
@@ -88,8 +89,9 @@ final class ItemStackSerializer {
             // YamlConstructor never attempts platform-specific deserialization.
             raw = raw.replace("==: org.bukkit.inventory.ItemStack", "# legacy-item-tag stripped");
             config.loadFromString(raw);
-        } catch (IOException | InvalidConfigurationException ignored) {
-            // Return the empty config; callers treat missing sections as empty data.
+        } catch (IOException | InvalidConfigurationException ex) {
+            // Treating an unreadable file as empty would overwrite it with nothing on the next save.
+            throw new StorageException("Could not read " + file.getName() + '.', ex);
         }
         return config;
     }

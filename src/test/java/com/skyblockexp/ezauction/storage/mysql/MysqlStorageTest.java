@@ -3,6 +3,7 @@ package com.skyblockexp.ezauction.storage.mysql;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.skyblockexp.ezauction.config.AuctionStorageConfiguration;
@@ -10,6 +11,7 @@ import com.skyblockexp.ezauction.live.preferences.MysqlPlayerLivePreferencesStor
 import com.skyblockexp.ezauction.live.preferences.PlayerLivePreferences;
 import com.skyblockexp.ezauction.model.AuctionListing;
 import com.skyblockexp.ezauction.model.AuctionOrder;
+import com.skyblockexp.ezauction.storage.StorageException;
 import com.skyblockexp.ezauction.transaction.AuctionTransactionHistoryEntry;
 import com.skyblockexp.ezauction.transaction.AuctionTransactionType;
 import java.util.ArrayDeque;
@@ -24,6 +26,7 @@ import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
 class MysqlStorageTest {
@@ -124,7 +127,7 @@ class MysqlStorageTest {
     }
 
     @Test
-    void anUnreachableDatabaseIsReportedRatherThanThrown() {
+    void anUnreachableDatabaseNeverLooksLikeSuccess() {
         var listings = new MysqlAuctionListingStorage(MockBukkit.createMockPlugin(), mysql);
         var history = new MysqlAuctionHistoryStorage(LOGGER, mysql);
         var preferences = new MysqlPlayerLivePreferencesStorage(LOGGER, mysql);
@@ -137,16 +140,20 @@ class MysqlStorageTest {
         assertTrue(history.initialize());
         jdbc.down = true;
         UUID player = UUID.randomUUID();
+        List<Executable> mustFail = List.of(
+                listings::load,
+                () -> listings.saveListings(List.of(), List.of()),
+                () -> listings.insertListing(listing("y", null)),
+                () -> listings.deleteListing("x"),
+                () -> listings.saveReturns(Map.of(player, List.of(new ItemStack(Material.APPLE)))),
+                history::loadAll,
+                () -> history.saveAll(Map.of()),
+                () -> history.savePlayerHistory(player, new ArrayDeque<>()));
+        for (Executable call : mustFail) {
+            assertThrows(StorageException.class, call);
+        }
+        assertFalse(listings.tryClaimListing("x"));
         assertDoesNotThrow(() -> {
-            listings.load();
-            listings.saveListings(List.of(listing("x", null)), List.of());
-            listings.insertListing(listing("y", null));
-            listings.deleteListing("x");
-            listings.tryClaimListing("x");
-            listings.saveReturns(Map.of(player, List.of(new ItemStack(Material.APPLE))));
-            history.loadAll();
-            history.saveAll(Map.of());
-            history.savePlayerHistory(player, new ArrayDeque<>());
             preferences.load(player);
             preferences.save(PlayerLivePreferences.defaults(player));
             preferences.loadAll();
