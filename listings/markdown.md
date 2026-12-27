@@ -50,13 +50,13 @@ Version 2.5.0 adds price history, browser categories, a watchlist, timed auction
 
 ## Documentation
 
-- [Getting started](https://ez-plugins.github.io/ezauction/getting-started)
-- [Features](https://ez-plugins.github.io/ezauction/features)
-- [Commands](https://ez-plugins.github.io/ezauction/reference/commands)
-- [Permissions](https://ez-plugins.github.io/ezauction/reference/permissions)
-- [Configuration](https://ez-plugins.github.io/ezauction/configuration)
-- [Discord setup](https://ez-plugins.github.io/ezauction/integrations/discord)
-- [Developer API](https://ez-plugins.github.io/ezauction/reference/api)
+- [Getting started](https://ez-plugins.github.io/EzAuction/getting-started)
+- [Features](https://ez-plugins.github.io/EzAuction/features)
+- [Commands](https://ez-plugins.github.io/EzAuction/reference/commands)
+- [Permissions](https://ez-plugins.github.io/EzAuction/reference/permissions)
+- [Configuration](https://ez-plugins.github.io/EzAuction/configuration)
+- [Discord setup](https://ez-plugins.github.io/EzAuction/integrations/discord)
+- [Developer API](https://ez-plugins.github.io/EzAuction/reference/api)
 
 ## Works with
 
