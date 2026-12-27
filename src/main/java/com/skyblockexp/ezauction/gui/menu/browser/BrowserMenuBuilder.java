@@ -293,11 +293,17 @@ public final class BrowserMenuBuilder {
             inventory.setItem(activitySlot, activityButton);
         }
 
-        ItemStack liveAuctionButton = createButton(Material.BEACON,
-                "&b&lLive Auctions",
-                List.of("&7Watch and bid on live auctions.", "", "&e▶ Click to open!"));
-        setPersistent(liveAuctionButton, ctx.actionKey, BrowserActions.LIVE_AUCTION);
-        inventory.setItem(47, liveAuctionButton);
+        // The bottom row is full, so this shares slot 47 with the pending-returns button, which wins
+        // while there is something to claim. /liveauction still works in that case.
+        boolean claimsNeedSlot = ctx.claimsButtonConfig != null && ctx.claimsButtonConfig.slot() == 47
+                && ctx.auctionManager.countPendingReturnItems(playerId) > 0;
+        if (!claimsNeedSlot) {
+            ItemStack liveAuctionButton = createButton(Material.BEACON,
+                    "&b&lLive Auctions",
+                    List.of("&7Watch and bid on live auctions.", "", "&e▶ Click to open!"));
+            setPersistent(liveAuctionButton, ctx.actionKey, BrowserActions.LIVE_AUCTION);
+            inventory.setItem(47, liveAuctionButton);
+        }
 
         if (market != null && market.categoriesEnabled()) {
             addCategoryTabs(inventory, category);

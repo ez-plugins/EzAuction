@@ -219,7 +219,6 @@ public class AuctionListingService {
 
         // Notify that the auction has started
         notificationService.notifyAuctionStarted(listing, seller, sanitizedDuration);
-        transactionHistoryService.recordListingTransactionHistory(listing, seller);
         marketHooks.onListed(listing, seller);
 
         return AuctionOperationResult.success("Your item has been listed for auction!");
@@ -319,6 +318,8 @@ public class AuctionListingService {
             transactionService.refundBuyer(buyer, payPrice);
             return AuctionOperationResult.failure("Failed to credit the seller. Transaction cancelled.");
         }
+        // Whatever is left no longer matches what the live auction was offering.
+        withdrawFromLive(listingId);
         if (partial) {
             // Keep the rest of the stack on sale; the deposit stays with it until the last item sells.
             ItemStack remainingItem = fullItem.clone();
@@ -380,6 +381,7 @@ public class AuctionListingService {
             return AuctionOperationResult.failure("You do not own this listing.");
         }
         listings.remove(listingId);
+        withdrawFromLive(listingId);
         claimService.returnListingItem(listing, pendingReturns);
         if (listing.deposit() > 0.0D) {
             transactionService.refundListingDeposit(sellerId, listing.deposit());
@@ -399,17 +401,33 @@ public class AuctionListingService {
         return listings;
     }
 
+    private void withdrawFromLive(String listingId) {
+        if (liveAuctionService != null) {
+            liveAuctionService.withdrawListing(listingId);
+        }
+    }
+
+    /** Whether a live auction snapshot still matches a listing that is on sale. */
+    public boolean isLiveListingAvailable(AuctionListing snapshot) {
+        AuctionListing current = listings.get(snapshot.id());
+        return current != null
+                && current.expiryEpochMillis() >= System.currentTimeMillis()
+                && current.item().getAmount() == snapshot.item().getAmount();
+    }
+
     /**
-     * Removes a live-auction listing from the active store and persists the change.
-     * Called by {@code LiveAuctionService} when a live auction resolves (sold or unsold)
-     * so that the slot no longer counts against the seller's listing limit.
+     * Removes a listing that was sold through a live auction, refunds the seller's deposit and
+     * persists the change.
      *
-     * @param listingId the ID of the listing to remove
+     * @param listingId the ID of the sold listing
      */
     public void resolveLiveListing(String listingId) {
         if (listingId == null || listingId.isEmpty()) return;
-        if (listings.remove(listingId) != null) {
-            persistenceManager.saveListings(new ArrayList<>(listings.values()), new ArrayList<>(orders.values()));
+        AuctionListing sold = listings.remove(listingId);
+        if (sold == null) return;
+        if (sold.deposit() > 0.0D) {
+            transactionService.refundListingDeposit(sold.sellerId(), sold.deposit());
         }
+        persistenceManager.saveListings(new ArrayList<>(listings.values()), new ArrayList<>(orders.values()));
     }
 }

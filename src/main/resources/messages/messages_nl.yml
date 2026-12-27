@@ -162,7 +162,7 @@ backend:
     seller-sold: "&aJe veiling van &b{item}&a is verkocht voor &6{price}&a."
     seller-deposit-refunded: "&aBorg terugbetaald: &6{amount}&a."
     seller-expired: "&eJe veiling van &b{item}&e is verlopen."
-    seller-returned: "&aJe verlopen veilingitem &b{item}&a is teruggestuurd naar je inventaris."
+    seller-returned: "&aJe veilingitem &b{item}&a is teruggestuurd naar je inventaris."
     storage-reminder: "&eJe inventaris zit vol. Sommige items zijn opgeslagen. Gebruik &6{command}&e om ze op te halen."
     buyer-fulfilled: "&aJe kooporder voor &b{item}&a is geleverd voor &6{price}&a."
     buyer-items-stored: "&eJe inventaris zat vol. &6{amount}&e item{item-suffix} zijn opgeslagen. Gebruik &6{command}&e om ze op te halen."

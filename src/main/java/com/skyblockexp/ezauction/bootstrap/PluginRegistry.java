@@ -6,6 +6,8 @@ import com.skyblockexp.ezauction.bootstrap.component.EconomySetupComponent;
 import com.skyblockexp.ezauction.bootstrap.component.GuiAndCommandSetupComponent;
 import com.skyblockexp.ezauction.bootstrap.component.ServiceSetupComponent;
 import com.skyblockexp.ezauction.command.BidCommand;
+import com.skyblockexp.ezauction.compat.Scheduler;
+import com.skyblockexp.ezauction.config.OrdersOnlyConfig;
 import com.skyblockexp.ezauction.command.DiscordCommand;
 import com.skyblockexp.ezauction.command.LiveAuctionCommand;
 import com.skyblockexp.ezauction.command.OrderCommand;
@@ -22,11 +24,18 @@ import com.skyblockexp.ezauction.integration.DiscordIntegration;
 import com.skyblockexp.ezauction.integration.DiscordWebhookNotifier;
 import com.skyblockexp.ezauction.live.LiveAuctionChatFilter;
 import com.skyblockexp.ezauction.live.LiveAuctionEnqueueListener;
+import java.io.File;
+import java.io.IOException;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.event.HandlerList;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.entity.Player;
 
 /**
@@ -68,14 +77,14 @@ public final class PluginRegistry {
         }
     }
 
-    public void enableAll() {
+    public boolean enableAll() {
         plugin.getLogger().info("[Bootstrap] enableAll() starting.");
         try {
             plugin.getLogger().info("[Bootstrap] Step 1/5 - economy (Vault)...");
             Economy economy = new EconomySetupComponent().setup(plugin);
             if (economy == null) {
                 plugin.getLogger().severe("[Bootstrap] Economy setup failed - commands will NOT be registered.");
-                return;
+                return false;
             }
             plugin.getLogger().info("[Bootstrap] Step 1/5 OK - economy: " + economy.getName());
 
@@ -115,11 +124,13 @@ public final class PluginRegistry {
             registerCommands();
             registerListeners();
             plugin.getLogger().info("[Bootstrap] Step 5/5 OK - all commands registered.");
+            return true;
 
         } catch (Throwable t) {
             plugin.getLogger().severe("[Bootstrap] FATAL during enableAll() - commands will NOT work!");
             java.util.logging.Logger.getLogger(plugin.getName())
                     .log(java.util.logging.Level.SEVERE, "[Bootstrap] Stack trace:", t);
+            return false;
         }
     }
 
@@ -138,6 +149,9 @@ public final class PluginRegistry {
 
         if (guiResult.hologramCommand != null) {
             registerCommand("auctionhologram", guiResult.hologramCommand, null);
+        } else if (plugin.getCommand("auctionhologram") != null) {
+            // Holograms may have been switched off by a reload: drop the previous executor.
+            plugin.getCommand("auctionhologram").setExecutor(null);
         }
 
         AuctionHistoryListener historyListener = new AuctionHistoryListener();
@@ -225,9 +239,55 @@ public final class PluginRegistry {
         plugin.getLogger().info("[Bootstrap]   registered /" + name);
     }
 
+    /** Stops every component, flushing pending writes before the storage backends close. */
     public void disableAll() {
         if (market != null) {
-            market.disable();
+            disableSafely("market features", market::disable);
+        }
+        if (guiResult != null && guiResult.hologramManager != null) {
+            disableSafely("holograms", guiResult.hologramManager::disable);
+        }
+        if (serviceResult != null) {
+            // Live auctions first: this refunds bids that are still held in escrow.
+            disableSafely("live auctions", serviceResult.liveAuctionService::disable);
+            disableSafely("auction data", serviceResult.auctionManager::disable);
+            disableSafely("transaction history", serviceResult.transactionHistory::disable);
+            disableSafely("live preferences", serviceResult.playerLivePreferencesManager::close);
+            // Queued writes must reach storage before it closes, or before a reload reads it again.
+            disableSafely("pending writes", serviceResult.flushPersistence);
+        }
+        if (storageResult != null) {
+            disableSafely("listing storage", storageResult.listingStorage::close);
+            disableSafely("history storage", storageResult.historyStorage::close);
+        }
+        if (guiResult != null) {
+            disableSafely("placeholders", () -> unregisterPlaceholders(guiResult.placeholderExpansion));
+            if (guiResult.metrics != null) {
+                disableSafely("metrics", guiResult.metrics::shutdown);
+            }
+        }
+        market = null;
+        guiResult = null;
+        serviceResult = null;
+        storageResult = null;
+    }
+
+    private void unregisterPlaceholders(Object expansion) {
+        if (expansion == null) {
+            return;
+        }
+        try {
+            expansion.getClass().getMethod("unregister").invoke(expansion);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            plugin.getLogger().warning("Could not unregister the PlaceholderAPI placeholders: " + ex.getMessage());
+        }
+    }
+
+    private void disableSafely(String component, Runnable action) {
+        try {
+            action.run();
+        } catch (RuntimeException ex) {
+            plugin.getLogger().log(java.util.logging.Level.SEVERE, "Failed to shut down " + component + ".", ex);
         }
     }
 
@@ -235,11 +295,65 @@ public final class PluginRegistry {
         return configuration;
     }
 
-    public void reloadConfiguration() {
-        this.configuration = AuctionConfigurationLoader.load(plugin);
-        if (serviceResult != null && serviceResult.transactionService != null) {
-            serviceResult.transactionService.setSalesTax(configuration.salesTax(),
-                    configuration.backendMessages().restrictions());
+    /**
+     * Re-reads every configuration file and restarts the plugin's components with the result, without a
+     * server restart. Stored data is flushed first and loaded again; running live auctions are cancelled and
+     * their bids refunded.
+     *
+     * <p>On Folia a running plugin cannot be restarted from a command, so only the item restrictions and the
+     * sales tax are applied there.</p>
+     *
+     * @return {@code true} if everything was reloaded, {@code false} if only restrictions and sales tax were
+     * @throws IllegalStateException if a file is not valid YAML (nothing changes) or the restart failed
+     */
+    public boolean reload() {
+        requireValidYaml();
+        AuctionConfiguration loaded = AuctionConfigurationLoader.load(plugin);
+        if (Scheduler.isFolia()) {
+            this.configuration = loaded;
+            if (serviceResult != null) {
+                serviceResult.transactionService.setSalesTax(loaded.salesTax(), loaded.backendMessages().restrictions());
+            }
+            return false;
+        }
+        // Close menus while their listeners are still registered, so held items are handed back.
+        closePluginMenus();
+        HandlerList.unregisterAll(plugin);
+        disableAll();
+        plugin.getServer().getScheduler().cancelTasks(plugin);
+
+        plugin.ensureDefaultConfig();
+        OrdersOnlyConfig.load(plugin);
+        load();
+        if (!enableAll()) {
+            throw new IllegalStateException("the plugin could not restart, check the console");
+        }
+        return true;
+    }
+
+    /** Throws before anything is torn down when a configuration file cannot be parsed. */
+    private void requireValidYaml() {
+        for (String path : PluginConfigs.CONFIG_FILES) {
+            File file = new File(plugin.getDataFolder(), path);
+            if (!file.isFile()) {
+                continue;
+            }
+            try {
+                new YamlConfiguration().load(file);
+            } catch (IOException | InvalidConfigurationException ex) {
+                throw new IllegalStateException(path + " is not valid: " + ex.getMessage(), ex);
+            }
+        }
+    }
+
+    /** Closes this plugin's menus. Some are created without a holder, so those are closed too. */
+    private void closePluginMenus() {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            Inventory top = player.getOpenInventory().getTopInventory();
+            InventoryHolder holder = top == null ? null : top.getHolder();
+            if (top != null && (holder == null || holder.getClass().getName().startsWith("com.skyblockexp.ezauction."))) {
+                player.closeInventory();
+            }
         }
     }
 

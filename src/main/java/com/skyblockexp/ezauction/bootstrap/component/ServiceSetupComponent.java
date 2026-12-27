@@ -43,6 +43,8 @@ public class ServiceSetupComponent {
         public final PlayerLivePreferencesManager playerLivePreferencesManager;
         /** Persists the pending item returns; used by features that hand items to offline players. */
         public Runnable persistReturns = () -> { };
+        /** Writes everything still queued and stops the persistence thread. */
+        public Runnable flushPersistence = () -> { };
         public ServiceSetupResult(
             AuctionTransactionService transactionService,
             AuctionTransactionHistory transactionHistory,
@@ -167,12 +169,23 @@ public class ServiceSetupComponent {
         auctionManager.enable();
         // Wire live-auction resolution back to listing store so sold/unsold auctions
         // free up listing slots and are cleaned from persistent storage.
-        liveAuctionService.setListingResolutionCallback(listingService::resolveLiveListing);
+        liveAuctionService.setListingStore(new LiveAuctionService.ListingStore() {
+            @Override
+            public boolean isListed(AuctionListing listing) {
+                return listingService.isLiveListingAvailable(listing);
+            }
+
+            @Override
+            public void sold(String listingId) {
+                listingService.resolveLiveListing(listingId);
+            }
+        });
         liveAuctionService.enable();
         ServiceSetupResult result = new ServiceSetupResult(transactionService, transactionHistory, liveAuctionService, auctionManager,
                 pendingReturns, discordIntegration, claimService, teamsIntegration,
                 ezCountdownIntegration, liveBidSessionRegistry, preferencesManager);
         result.persistReturns = () -> persistenceManager.saveReturns(pendingReturns);
+        result.flushPersistence = persistenceManager::shutdown;
         return result;
     }
 }

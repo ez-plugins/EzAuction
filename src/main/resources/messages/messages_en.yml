@@ -162,7 +162,7 @@ backend:
     seller-sold: "&aYour auction for &b{item}&a sold for &6{price}&a."
     seller-deposit-refunded: "&aDeposit refunded: &6{amount}&a."
     seller-expired: "&eYour auction for &b{item}&e has expired."
-    seller-returned: "&aYour expired auction item &b{item}&a has been returned to your inventory."
+    seller-returned: "&aYour auction item &b{item}&a has been returned to your inventory."
     storage-reminder: "&eYour inventory is full. Some items were stored. Use &6{command}&e to retrieve them."
     buyer-fulfilled: "&aYour buy order for &b{item}&a has been fulfilled for &6{price}&a."
     buyer-items-stored: "&eYour inventory was full. &6{amount}&e item{item-suffix} stored. Use &6{command}&e to retrieve them."

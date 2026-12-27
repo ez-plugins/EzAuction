@@ -22,7 +22,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  * @author Shadow48402
  * @since 1.1.0
  */
-public final class EzAuctionPlugin extends JavaPlugin {
+public class EzAuctionPlugin extends JavaPlugin {
 
     public static final String DISPLAY_NAME = "EzAuction";
     private PluginRegistry registry;
@@ -74,7 +74,7 @@ public final class EzAuctionPlugin extends JavaPlugin {
      * Ensures all default configuration files are present in the plugin data folder.
      * Creates missing files from plugin resources.
      */
-    private void ensureDefaultConfig() {
+    public void ensureDefaultConfig() {
         File dataFolder = getDataFolder();
         if (!dataFolder.exists() && !dataFolder.mkdirs()) {
             getLogger().log(Level.WARNING, "Failed to create plugin data folder at {0}.", dataFolder);

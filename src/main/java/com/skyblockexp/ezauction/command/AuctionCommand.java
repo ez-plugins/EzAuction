@@ -89,11 +89,12 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
             }
             
             try {
-                // Reload configuration files
                 if (EzAuctionPlugin.getStaticRegistry() != null) {
-                    EzAuctionPlugin.getStaticRegistry().reloadConfiguration();
+                    boolean full = EzAuctionPlugin.getStaticRegistry().reload();
                     sendMessage(sender, ChatColor.GREEN + "EzAuction configuration reloaded successfully.");
-                    sendMessage(sender, ChatColor.YELLOW + "Note: Some settings may require a server restart to fully apply.");
+                    if (!full) {
+                        sendMessage(sender, ChatColor.YELLOW + "Note: Some settings may require a server restart to fully apply.");
+                    }
                 } else {
                     sendMessage(sender, ChatColor.RED + "Failed to reload: Plugin registry not initialized.");
                 }

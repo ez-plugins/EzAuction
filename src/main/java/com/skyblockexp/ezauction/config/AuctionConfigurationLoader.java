@@ -256,7 +256,7 @@ public final class AuctionConfigurationLoader {
         double amount;
         try {
             amount = com.skyblockexp.ezauction.util.NumberShortcutParser.parse(numericPortion.trim());
-        } catch (NumberFormatException ex) {
+        } catch (IllegalArgumentException ex) {
             return null;
         }
         double minutes = amount * multiplier;
