@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Version
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-28
+
+### Upgrade notes
+
+- `orders-only-mode: true` now takes effect. Check `orders-only.yml` before upgrading.
+- If stored data cannot be read, the plugin now refuses to start instead of starting empty.
+- Existing message files are not overwritten, so new keys show in English until you add them.
+
 ### Changed
 
 - `/auction reload` now applies every configuration file without a restart (restrictions and sales tax only on Folia).

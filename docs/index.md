@@ -10,7 +10,7 @@ A feature-rich, modern auction house plugin for **Paper 1.21+** servers. EzAucti
 
 <img src="assets/images/auction-browser.png" alt="The EzAuction auction house menu in-game" width="420">
 
-Current release: **2.5.0**. See the [changelog](https://github.com/ez-plugins/EzAuction/blob/main/CHANGELOG.md).
+Current release: **2.5.1**. See the [changelog](https://github.com/ez-plugins/EzAuction/blob/main/CHANGELOG.md).
 
 ## What you will find here
 
