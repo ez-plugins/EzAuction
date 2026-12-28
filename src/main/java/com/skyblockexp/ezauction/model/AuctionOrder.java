@@ -48,8 +48,10 @@ public record AuctionOrder(
         return requestedItem();
     }
 
+    /** The total {@link #offeredPrice()} divided by the requested quantity. */
     public double pricePerItem() {
-        return offeredPrice;
+        int quantity = quantity();
+        return quantity > 0 ? offeredPrice / quantity : offeredPrice;
     }
 
     public int quantity() {

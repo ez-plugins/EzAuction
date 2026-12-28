@@ -37,6 +37,7 @@ browser:
         - "&7Bekijk de aanbiedingen van je team."
 confirm:
   title: "&2Bevestig aankoop"
+  fulfill-title: "&2Bevestig levering"
   size: 27
   filler:
     material: GRAY_STAINED_GLASS_PANE

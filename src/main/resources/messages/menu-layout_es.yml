@@ -37,6 +37,7 @@ browser:
         - "&7Explora las publicaciones de tu equipo."
 confirm:
   title: "&2Confirmar compra"
+  fulfill-title: "&2Confirmar entrega"
   size: 27
   filler:
     material: GRAY_STAINED_GLASS_PANE

@@ -23,6 +23,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Version
 - Creating or cancelling listings and orders no longer writes fake trades to the transaction history, and no longer sends "fulfilled" or "inventory full" messages.
 - Removed a duplicate, untranslated "item returned" chat message, and the word "expired" from the message shown after cancelling (existing message files keep the old text).
 - All data is now saved when the plugin is disabled.
+- Auction history menu: the Sales and Purchases tabs stopped responding after one switch, and **Back to Browser** did nothing.
+- `/order <price-per-item> <quantity> [duration]` ignored its arguments and only opened the menu.
+- Buy orders showed the total offer as the price per item; the activity menu also multiplied it by the quantity again for the total.
+- The sell menu's amount display covered the price display. It now sits in slot 20 (`sell.layout.quantity-display` in `menu-interactions_*.yml`).
+- The screen for fulfilling a buy order was titled "Confirm Purchase". New key: `confirm.fulfill-title` in `menu-layout_*.yml`.
 
 ## [2.5.0] - 2026-12-19
 

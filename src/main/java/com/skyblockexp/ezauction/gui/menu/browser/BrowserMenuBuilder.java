@@ -474,7 +474,7 @@ public final class BrowserMenuBuilder {
         ConfirmMenuHolder holder = new ConfirmMenuHolder(player.getUniqueId(), previousHolder.page(),
                 previousHolder.view(), ConfirmAction.FULFILL_ORDER);
         Inventory inventory = Bukkit.createInventory(holder, ctx.confirmConfig.size(),
-                colorize(ctx.confirmConfig.title()));
+                colorize(ctx.confirmConfig.fulfillTitle()));
         holder.setInventory(inventory);
 
         applyFiller(inventory, ctx.confirmFiller);

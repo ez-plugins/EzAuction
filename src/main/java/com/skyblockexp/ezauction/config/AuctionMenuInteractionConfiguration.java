@@ -363,7 +363,7 @@ public final class AuctionMenuInteractionConfiguration {
         private static final int[] DEFAULT_PRICE_ADJUST_SLOTS = new int[] {0, 1, 2, 3, 5, 6, 7, 8};
         private static final int[] DEFAULT_QUANTITY_ADJUST_SLOTS = new int[] {9, 10, 11, 12, 14, 15, 16, 17};
         private static final ButtonLayoutConfiguration DEFAULT_QUANTITY_DISPLAY =
-                ButtonLayoutConfiguration.of(13, MenuButtonDefinition.of(Material.CHEST, "&bListing Amount"));
+                ButtonLayoutConfiguration.of(20, MenuButtonDefinition.of(Material.CHEST, "&bListing Amount"));
         private static final SellMenuLayoutConfiguration DEFAULT = new SellMenuLayoutConfiguration(
                 DEFAULT_TITLE,
                 DEFAULT_SIZE,

@@ -11,6 +11,10 @@ sell:
       slot: 13
       material: SUNFLOWER
       display-name: "&6Aanbiedingsprijs"
+    quantity-display:
+      slot: 20
+      material: CHEST
+      display-name: "&bAantal in aanbieding"
     duration-display:
       slot: 15
       material: CLOCK

@@ -409,7 +409,8 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    private void handleOrder(Player player, String label, String[] args) {
+    /** Creates a buy order from {@code args} laid out as {@code order <price> <quantity> [duration]}. */
+    void handleOrder(Player player, String label, String[] args) {
         if (!player.hasPermission("ezauction.auction.order")) {
             sendMessage(player, messages.order().noPermission());
             return;

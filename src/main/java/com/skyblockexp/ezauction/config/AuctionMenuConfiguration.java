@@ -76,6 +76,7 @@ public final class AuctionMenuConfiguration {
                     List.of("&7Click to claim items.")));
 
     private static final String DEFAULT_CONFIRM_TITLE = "&2Confirm Purchase";
+    private static final String DEFAULT_FULFIL_TITLE = "&2Confirm Fulfillment";
     private static final int DEFAULT_CONFIRM_SIZE = 27;
         private static final MenuButtonConfiguration DEFAULT_CONFIRM_FILLER_BUTTON =
             new MenuButtonConfiguration(Material.GRAY_STAINED_GLASS_PANE, "&8 ");
@@ -112,6 +113,7 @@ public final class AuctionMenuConfiguration {
             DEFAULT_BROWSER_CLAIMS_BUTTON);
     private static final ConfirmMenuConfiguration DEFAULT_CONFIRM = new ConfirmMenuConfiguration(
             DEFAULT_CONFIRM_TITLE,
+            DEFAULT_FULFIL_TITLE,
             DEFAULT_CONFIRM_SIZE,
             DEFAULT_CONFIRM_FILLER_BUTTON,
             DEFAULT_CONFIRM_BUTTON,
@@ -768,15 +770,17 @@ public final class AuctionMenuConfiguration {
     public static final class ConfirmMenuConfiguration {
 
         private final String title;
+        private final String fulfillTitle;
         private final int size;
         private final MenuButtonConfiguration filler;
         private final ButtonConfiguration confirmButton;
         private final int listingSlot;
         private final ButtonConfiguration cancelButton;
 
-        private ConfirmMenuConfiguration(String title, int size, MenuButtonConfiguration filler,
+        private ConfirmMenuConfiguration(String title, String fulfillTitle, int size, MenuButtonConfiguration filler,
                 ButtonConfiguration confirmButton, int listingSlot, ButtonConfiguration cancelButton) {
             this.title = title != null ? title : DEFAULT_CONFIRM_TITLE;
+            this.fulfillTitle = fulfillTitle != null ? fulfillTitle : DEFAULT_FULFIL_TITLE;
             int sanitizedSize = sanitizeInventorySize(size, DEFAULT_CONFIRM_SIZE);
             this.size = sanitizedSize;
             this.filler = filler != null ? filler : DEFAULT_CONFIRM_FILLER_BUTTON;
@@ -790,6 +794,7 @@ public final class AuctionMenuConfiguration {
                 return DEFAULT_CONFIRM;
             }
             String title = section.getString("title", DEFAULT_CONFIRM.title);
+            String fulfillTitle = section.getString("fulfill-title", DEFAULT_CONFIRM.fulfillTitle);
             int requestedSize = section.getInt("size", DEFAULT_CONFIRM.size);
             int size = sanitizeInventorySize(requestedSize, DEFAULT_CONFIRM.size);
             MenuButtonConfiguration filler = parseMenuButton(section.getConfigurationSection("filler"),
@@ -813,7 +818,7 @@ public final class AuctionMenuConfiguration {
             if (cancelSection == null && section.contains("cancel-slot")) {
                 cancelButton = cancelButton.withSlot(section.getInt("cancel-slot", cancelButton.slot()), size);
             }
-            return new ConfirmMenuConfiguration(title, size, filler, confirmButton, listingSlot, cancelButton);
+            return new ConfirmMenuConfiguration(title, fulfillTitle, size, filler, confirmButton, listingSlot, cancelButton);
         }
 
         public String title() {
@@ -832,6 +837,11 @@ public final class AuctionMenuConfiguration {
             return confirmButton;
         }
 
+        /** Title of the screen shown before fulfilling a buy order. */
+        public String fulfillTitle() {
+            return fulfillTitle;
+        }
+
         public int listingSlot() {
             return listingSlot;
         }
@@ -844,6 +854,7 @@ public final class AuctionMenuConfiguration {
         public String toString() {
             return "ConfirmMenuConfiguration{"
                     + "title='" + title + '\''
+                    + ", fulfillTitle='" + fulfillTitle + '\''
                     + ", size=" + size
                     + ", filler=" + filler
                     + ", confirmButton=" + confirmButton
@@ -863,6 +874,7 @@ public final class AuctionMenuConfiguration {
             return size == that.size
                     && listingSlot == that.listingSlot
                     && Objects.equals(title, that.title)
+                    && Objects.equals(fulfillTitle, that.fulfillTitle)
                     && Objects.equals(filler, that.filler)
                     && Objects.equals(confirmButton, that.confirmButton)
                     && Objects.equals(cancelButton, that.cancelButton);
@@ -870,7 +882,7 @@ public final class AuctionMenuConfiguration {
 
         @Override
         public int hashCode() {
-            return Objects.hash(title, size, filler, confirmButton, listingSlot, cancelButton);
+            return Objects.hash(title, fulfillTitle, size, filler, confirmButton, listingSlot, cancelButton);
         }
 
         public static final class ButtonConfiguration {

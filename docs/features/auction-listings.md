@@ -72,6 +72,10 @@ Returned and expired items, plus any items recovered after a failed transaction,
 
 or click the **Claims / Returns** button in the browser GUI. The Claim GUI shows each pending item with its expiry date and offers a one-click **Claim All** button.
 
+<img src="../assets/images/pending-claims.png" alt="Pending Claims menu with a returned stack of oak logs and its expiry date" width="420">
+
+*Each returned item shows how long it will be kept.*
+
 Pending returns are held for `claim.expiry-days` (default `7`, minimum `1`). After that they are considered expired and removed. The remaining time is shown in each item's lore.
 
 ## Transaction history
@@ -83,6 +87,12 @@ When `history-enabled` is `true` (default), every buy and sell is recorded and v
 /auction history buy
 /auction history sell
 ```
+
+`/auctionhistory` opens the same records as a menu, with tabs for sales and purchases.
+
+<img src="../assets/images/purchase-history.png" alt="Auction History menu showing a sword bought from Steve" width="420">
+
+*Purchases show the seller, price and date.*
 
 Players see only their own activity. This is useful for disputes and for players tracking their earnings.
 

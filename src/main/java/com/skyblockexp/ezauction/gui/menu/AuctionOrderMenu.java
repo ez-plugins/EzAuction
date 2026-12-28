@@ -219,9 +219,9 @@ public class AuctionOrderMenu implements Listener {
                 OfflinePlayer buyer = Bukkit.getOfflinePlayer(order.buyer());
                 String buyerName = buyer.getName() != null ? buyer.getName() : order.buyer().toString();
 
-                lore.add(ChatColor.GRAY + "Price per Item: " + ChatColor.GOLD + order.pricePerItem());
+                lore.add(ChatColor.GRAY + "Price per Item: " + ChatColor.GOLD + formatPrice(order.pricePerItem()));
                 lore.add(ChatColor.GRAY + "Quantity: " + ChatColor.AQUA + order.quantity());
-                lore.add(ChatColor.GRAY + "Total Price: " + ChatColor.GOLD + order.offeredPrice());
+                lore.add(ChatColor.GRAY + "Total Price: " + ChatColor.GOLD + formatPrice(order.offeredPrice()));
                 lore.add(ChatColor.GRAY + "Expires: " + ChatColor.YELLOW + DateUtil.formatDate(order.expiryEpochMillis()));
                 lore.add(ChatColor.GRAY + "Buyer: " + ChatColor.AQUA + buyerName);
                 if (meta != null) {

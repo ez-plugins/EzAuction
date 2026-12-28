@@ -61,6 +61,7 @@ browser:
         - "&7Browse your team's listings."
 confirm:
   title: "&2Confirm Purchase"
+  fulfill-title: "&2Confirm Fulfillment"
   size: 27
   filler:
     material: GRAY_STAINED_GLASS_PANE

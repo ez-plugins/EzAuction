@@ -11,6 +11,10 @@ sell:
       slot: 13
       material: SUNFLOWER
       display-name: "&6Listing Price"
+    quantity-display:
+      slot: 20
+      material: CHEST
+      display-name: "&bListing Amount"
     duration-display:
       slot: 15
       material: CLOCK

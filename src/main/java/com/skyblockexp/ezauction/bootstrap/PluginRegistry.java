@@ -149,7 +149,7 @@ public final class PluginRegistry {
         registerCommand("liveauction", liveGate, liveGate);
 
         registerCommand("orders", new OrdersCommand(guiResult.auctionOrderMenu, guiResult.auctionMenu), null);
-        registerCommand("order", new OrderCommand(guiResult.auctionOrderMenu), null);
+        registerCommand("order", new OrderCommand(guiResult.auctionOrderMenu, guiResult.auctionCommand), null);
         registerCommand("auctiondiscord", new DiscordCommand(serviceResult.discordIntegration), null);
 
         if (guiResult.hologramCommand != null) {
@@ -159,7 +159,7 @@ public final class PluginRegistry {
             plugin.getCommand("auctionhologram").setExecutor(null);
         }
 
-        AuctionHistoryListener historyListener = new AuctionHistoryListener();
+        AuctionHistoryListener historyListener = new AuctionHistoryListener(guiResult.auctionMenu::openBrowser);
         registerCommand("auctionhistory", (sender, command, label, args) -> {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(ChatColor.RED + "This command is for players only.");

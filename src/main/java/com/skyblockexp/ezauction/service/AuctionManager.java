@@ -407,7 +407,8 @@ public class AuctionManager {
                     ItemMeta meta = item.getItemMeta();
                     List<String> lore = new ArrayList<>();
                     lore.add(ChatColor.GOLD + "Order ID: " + order.id());
-                    lore.add(ChatColor.GRAY + "Price per Item: " + ChatColor.GOLD + order.pricePerItem());
+                    lore.add(ChatColor.GRAY + "Price per Item: " + ChatColor.GOLD
+                            + com.skyblockexp.ezauction.util.EconomyUtils.normalizeCurrency(order.pricePerItem()));
                     lore.add(ChatColor.GRAY + "Quantity: " + ChatColor.AQUA + order.quantity());
                     lore.add(ChatColor.GRAY + "Total Price: " + ChatColor.GOLD + order.offeredPrice());
                     lore.add(ChatColor.GRAY + "Expires: " + ChatColor.YELLOW + DateUtil.formatDate(order.expiryEpochMillis()));

@@ -10,6 +10,7 @@ import org.bukkit.inventory.Inventory;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * Listener for handling auction history GUI interactions (tab switching, close, etc).
@@ -21,6 +22,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AuctionHistoryListener implements Listener {
     // Track open AuctionHistoryGUI per player (UUID)
     private final Map<UUID, AuctionHistoryGUI> guiMap = new ConcurrentHashMap<>();
+
+    private final Consumer<Player> backToBrowser;
+
+    /**
+     * @param backToBrowser opens the auction browser for the player who clicked "Back to Browser"
+     */
+    public AuctionHistoryListener(Consumer<Player> backToBrowser) {
+        this.backToBrowser = backToBrowser;
+    }
 
     /**
      * Register a new AuctionHistoryGUI for a player.
@@ -54,14 +64,20 @@ public class AuctionHistoryListener implements Listener {
         if (gui == null) return;
 
         if (slot == 48) {
-            // Switch to Sales tab
-            gui.open(AuctionHistoryGUI.Tab.SALES);
+            switchTab(player, gui, AuctionHistoryGUI.Tab.SALES);
         } else if (slot == 50) {
-            // Switch to Purchases tab
-            gui.open(AuctionHistoryGUI.Tab.PURCHASES);
+            switchTab(player, gui, AuctionHistoryGUI.Tab.PURCHASES);
         } else if (slot == 49) {
             player.closeInventory();
+        } else if (slot == 45) {
+            backToBrowser.accept(player);
         }
+    }
+
+    private void switchTab(Player player, AuctionHistoryGUI gui, AuctionHistoryGUI.Tab tab) {
+        gui.open(tab);
+        // Opening the new tab closes the old inventory, which unregisters the menu.
+        registerGUI(player, gui);
     }
 
     // Handle inventory close to clean up per-player GUI tracking

@@ -15,8 +15,11 @@ import java.util.List;
 public class OrderCommand implements CommandExecutor, TabCompleter {
     private final AuctionOrderMenu auctionOrderMenu;
 
-    public OrderCommand(AuctionOrderMenu auctionOrderMenu) {
+    private final AuctionCommand auctionCommand;
+
+    public OrderCommand(AuctionOrderMenu auctionOrderMenu, AuctionCommand auctionCommand) {
         this.auctionOrderMenu = auctionOrderMenu;
+        this.auctionCommand = auctionCommand;
     }
 
     @Override
@@ -25,7 +28,15 @@ public class OrderCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("This command can only be used by players.");
             return true;
         }
-        auctionOrderMenu.openOrderMenu(player);
+        if (args.length < 2) {
+            auctionOrderMenu.openOrderMenu(player);
+            return true;
+        }
+        // "/order <price> <quantity> [duration]" is short for "/auction order ...".
+        String[] orderArgs = new String[args.length + 1];
+        orderArgs[0] = "order";
+        System.arraycopy(args, 0, orderArgs, 1, args.length);
+        auctionCommand.handleOrder(player, label, orderArgs);
         return true;
     }
 
