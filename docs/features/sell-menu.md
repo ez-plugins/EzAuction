@@ -23,14 +23,17 @@ Hold the item you want to list. You can also pass an initial price:
 
 Requires `ezauction.auction.sell`.
 
-## GUI layout (36-slot inventory)
+<img src="../assets/images/sell-menu.png" alt="Create Auction Listing menu with the Create Listing tooltip" width="500">
+
+*Hover the green button to check the item, amount, price, duration and listing fee.*
+
+## GUI layout (27-slot inventory)
 
 | Row | Contents |
 |-----|---------|
 | Row 1 (slots 0–8) | Price-adjust buttons (green = increase, red = decrease) |
-| Row 2 (slots 9–17) | Amount-adjust buttons (cyan = increase, blue = decrease) |
-| Row 3 (slots 18–26) | Listing item preview, price display, quantity display |
-| Row 4 (slots 27–35) | Duration display, custom price button, confirm, cancel |
+| Row 2 (slots 9–17) | Amount-adjust buttons (cyan = increase, blue = decrease), item preview, price display, duration, custom price |
+| Row 3 (slots 18–26) | Amount display (chest, slot 20), confirm (green) and cancel (red) |
 
 ## Price buttons
 

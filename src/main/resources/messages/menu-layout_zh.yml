@@ -38,6 +38,7 @@ browser:
         - "&7浏览你队伍的拍卖品。"
 confirm:
   title: "&2确认购买"
+  fulfill-title: "&2确认交付"
   size: 27
   filler:
     material: GRAY_STAINED_GLASS_PANE

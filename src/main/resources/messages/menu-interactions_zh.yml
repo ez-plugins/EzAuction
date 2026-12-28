@@ -11,6 +11,10 @@ sell:
       slot: 13
       material: SUNFLOWER
       display-name: "&6上架价格"
+    quantity-display:
+      slot: 20
+      material: CHEST
+      display-name: "&b上架数量"
     duration-display:
       slot: 15
       material: CLOCK

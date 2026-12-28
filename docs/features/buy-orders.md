@@ -10,18 +10,38 @@ Buy orders let players post purchase offers for items they want. Other players c
 
 ## Creating a buy order
 
+Hold the item you want to buy, then either open the order menu:
+
 ```
-/order <price> <quantity>
-/order <price> <quantity> <duration>
+/order
+/auction order
 ```
 
-Hold the item template you want to buy. Requires `ezauction.auction.order`.
+or create the order directly:
 
-Alternatively, open the order menu GUI at `/auction order`.
+```
+/auction order <price-per-item> <quantity>
+/auction order <price-per-item> <quantity> <duration>
+/order <price-per-item> <quantity> [duration]
+```
+
+Requires `ezauction.auction.order`.
+
+<img src="../assets/images/create-buy-order.png" alt="Create Buy Order menu with the Confirm Order tooltip" width="500">
+
+*The confirm button summarises the item, quantity, price and duration.*
 
 ## Fulfilling an order
 
 Open the order browser (`/auction`, then click the **Orders** toggle). Click an order to see the fulfillment confirmation screen.
+
+<img src="../assets/images/buy-orders.png" alt="Orders view with a tooltip for an Ender Pearl order by Steve" width="420">
+
+*Each order shows its buyer, offer and expiry.*
+
+<img src="../assets/images/fulfil-order.png" alt="Confirmation screen with the button showing Receive 1,600.00 $" width="420">
+
+*The confirm button shows what you will be paid.*
 
 Requires `ezauction.auction.fulfill`.
 

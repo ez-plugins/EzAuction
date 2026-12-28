@@ -8,6 +8,10 @@ parent: Features
 
 EzAuction can display live auction stats in the world as floating `TextDisplay` holograms. They are a visual overview of your auction house - useful outside spawn, at shops, or in hubs.
 
+<img src="../assets/images/holograms.png" alt="Five holograms: Best Buy Order, Next Expiring, Top Listing, Active Orders and Active Listings" width="800">
+
+*All five hologram types side by side.*
+
 Requires **Minecraft 1.19+** (TextDisplay entities) and a server running **Paper 1.21+**.
 
 ## Enabling
@@ -39,6 +43,9 @@ Look at a block (within 6 blocks) and run:
 |------|-------|-------|
 | `ACTIVE_LISTINGS` | `listings` | Current active auction listings |
 | `ACTIVE_ORDERS` | `orders` | Current active buy orders |
+| `HIGHEST_LISTING` | `top` | The highest-priced listing |
+| `BEST_BUY_ORDER` | `buy` | The highest-priced buy order |
+| `NEXT_EXPIRING` | `expiring` | The listing that ends soonest |
 
 The hologram spawns at the centre of the targeted block, raised by `height-offset` (default `1.75`). On success the command reports the exact spawn coordinates and world, e.g. `Placed Active Listings hologram at 12,66,-4 (world)`, so you know exactly where it landed.
 

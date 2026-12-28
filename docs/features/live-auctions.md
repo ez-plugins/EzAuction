@@ -20,6 +20,10 @@ You can also join directly via `/bid select <id>`.
 
 Requires `ezauction.auction.live`.
 
+<img src="../assets/images/live-auction-queue.png" alt="Live Auctions menu with a queued stack of ender pearls and its details" width="420">
+
+*The picker shows queued items, their position, price and deposit.*
+
 ## Creating a live listing
 
 ```
@@ -39,6 +43,10 @@ Requires `ezauction.auction.live.sell`.
 3. Players open `/liveauction` or `/bid select <id>` to join and view the current item.
 4. Bids are placed with `/bid <amount>`. Clickable bid suggestions appear in chat.
 5. At expiry the item goes to the highest bidder. An unsold item stays listed in the auction house.
+
+<img src="../assets/images/live-auction-chat.png" alt="Chat announcement of a live auction with Join and Bid links" width="700">
+
+*The announcement in chat has clickable **Join** and **Bid** links.*
 
 A live auction belongs to its auction-house listing: buying or cancelling the listing ends the live auction and refunds all bids. Every new listing joins the live queue while `queue-enabled` is on.
 

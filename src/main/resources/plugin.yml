@@ -56,7 +56,7 @@ commands:
     permission-message: You do not have permission to use Discord integration commands.
   order:
     description: Place a new buy order.
-    usage: /order - Place a new buy order for the item in your hand.
+    usage: /order [price-per-item] [quantity] [duration] - Place a buy order for the item in your hand.
     permission: ezauction.auction.order
     permission-message: You do not have permission to use this command.
   bid:
