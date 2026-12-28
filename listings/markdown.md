@@ -46,7 +46,7 @@ A menu-driven auction house for Paper, Purpur and Spigot: listings, buy orders, 
 
 ## What's new
 
-Version 2.5.0 adds price history, browser categories, a watchlist, timed auctions, partial buying, featured listings and gifting. [Full changelog](https://github.com/ez-plugins/EzAuction/blob/main/CHANGELOG.md).
+Version 2.5.1 fixes an item duplication bug with live auctions and makes orders-only mode work. Version 2.5.0 adds price history, browser categories, a watchlist, timed auctions, partial buying, featured listings and gifting. [Full changelog](https://github.com/ez-plugins/EzAuction/blob/main/CHANGELOG.md).
 
 ## Documentation
 
